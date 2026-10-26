@@ -1,4 +1,5 @@
 export type DeployMode = "subdirectory" | "subdomain" | "standalone";
+export const DEFAULT_SITE_URL = "http://localhost:3000";
 
 export type ContentAdapterName = "local-md";
 
@@ -68,11 +69,10 @@ export interface OpenBlogChromeConfig {
 export interface OpenBlogOptionalComponents {
   toc?: boolean;
   relatedPosts?: boolean;
+  latestPosts?: boolean;
   xEmbed?: boolean;
   /** TL;DR summary block (Blog-Chrome: tldr-block) */
   tldr?: boolean;
-  /** @deprecated Use `tldr` */
-  aiSummary?: boolean;
   /** Share bar with copy link + social intents */
   shareBar?: boolean;
   /** @deprecated Use `shareBar` */
@@ -88,6 +88,7 @@ export interface OpenBlogOptionalComponents {
 export interface ResolvedOptionalComponents {
   toc: boolean;
   relatedPosts: boolean;
+  latestPosts: boolean;
   xEmbed: boolean;
   tldr: boolean;
   shareBar: boolean;
@@ -140,7 +141,7 @@ export interface OpenBlogComponentsConfig {
 export interface OpenBlogFeaturesConfig {
   /** Category archive routes + category badge/links in UI */
   categories?: boolean;
-  /** Tag archive routes + tagsList default */
+  /** Tag labels and article keywords; no tag archive routes */
   tags?: boolean;
   /** Author archive routes + author in post-meta/authorBox */
   authors?: boolean;
@@ -163,16 +164,22 @@ export interface OpenBlogConfig {
   chrome?: OpenBlogChromeConfig;
   components?: OpenBlogComponentsConfig;
   features?: OpenBlogFeaturesConfig;
+  /** Site-wide composition, independent from whether sharing is enabled. */
+  article?: {
+    heroLayout?: "split" | "stacked";
+    sharePlacement?: "sidebar" | "hero";
+  };
 }
 
 export const DEFAULT_OPTIONAL_COMPONENTS: ResolvedOptionalComponents = {
-  toc: false,
+  toc: true,
   relatedPosts: true,
+  latestPosts: false,
   xEmbed: false,
-  tldr: false,
+  tldr: true,
   shareBar: true,
   tagsList: true,
-  authorBox: false,
+  authorBox: true,
   prevNext: false,
 };
 
@@ -200,8 +207,9 @@ export function resolveOptionalComponents(
   return {
     toc: opt.toc ?? DEFAULT_OPTIONAL_COMPONENTS.toc,
     relatedPosts: opt.relatedPosts ?? DEFAULT_OPTIONAL_COMPONENTS.relatedPosts,
+    latestPosts: opt.latestPosts ?? DEFAULT_OPTIONAL_COMPONENTS.latestPosts,
     xEmbed: opt.xEmbed ?? DEFAULT_OPTIONAL_COMPONENTS.xEmbed,
-    tldr: opt.tldr ?? opt.aiSummary ?? DEFAULT_OPTIONAL_COMPONENTS.tldr,
+    tldr: opt.tldr ?? DEFAULT_OPTIONAL_COMPONENTS.tldr,
     shareBar:
       opt.shareBar ?? opt.shareButtons ?? DEFAULT_OPTIONAL_COMPONENTS.shareBar,
     tagsList: features.tags
@@ -260,7 +268,7 @@ export function resolveChromeBrand(config: OpenBlogConfig): ResolvedChromeBrand 
     chrome.siteUrl ??
     config.site.url ??
     process.env.SITE_URL ??
-    "https://openblog.ai"
+    DEFAULT_SITE_URL
   ).replace(/\/$/, "");
 
   return {

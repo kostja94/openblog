@@ -8,29 +8,29 @@ OpenBlog serves blog pages under the `/blog` App Router segment internally. In *
 
 File: [`src/middleware.ts`](../src/middleware.ts)
 
-When `DEPLOY_MODE=subdomain`, the middleware rewrites public paths to internal routes:
+When the resolved deployment mode is `subdomain`, the middleware rewrites public paths to internal routes. `next.config.ts` resolves the same config used by URL helpers and injects `OPENBLOG_DEPLOY_MODE` and `OPENBLOG_BLOG_BASE_PATH` at build time. Explicit `site.deployMode`/`site.blogBasePath` take priority over `DEPLOY_MODE`/`BLOG_BASE_PATH`; rebuild after changing these settings.
 
 | Public request | Internal rewrite |
 |----------------|------------------|
 | `/` | `/blog` |
 | `/{slug}` | `/blog/{slug}` |
+| `/{slug}/og.png` | `/blog/{slug}/og.png` |
 | `/category/{slug}` | `/blog/category/{slug}` |
-| `/tag/{slug}` | `/blog/tag/{slug}` |
 | `/author/{slug}` | `/blog/author/{slug}` |
 | `/sitemap.xml` | `/blog/sitemap.xml` |
 | `/rss.xml` | `/blog/rss.xml` |
 
-Paths that already start with `/blog`, `/_next`, or `/api`, or contain a file extension (e.g. `.ico`), pass through unchanged.
+Social images, sitemap and enabled RSS are handled before the static-extension check. Internal `/blog`, `/_next`, and `/api` segments pass through unchanged; the checks use segment boundaries, so article slugs such as `/blogging` and `/api-design` still work. Other file paths (e.g. `.ico`) pass through unchanged. Disabled RSS is not rewritten. Query strings are preserved.
 
 The `config.matcher` limits which requests hit this logic (static assets and favicon are excluded).
 
 ---
 
-## No-op in other deploy modes
+## Other deploy modes and custom prefixes
 
-If `DEPLOY_MODE` is **not** `subdomain` (i.e. `subdirectory` or `standalone`), the handler returns `NextResponse.next()` immediately — no rewrites run.
+With the default `/blog` base in `subdirectory` or `standalone` mode, the handler returns `NextResponse.next()` immediately.
 
-Subdirectory and standalone modes keep the `/blog` prefix in public URLs; routing is handled by App Router paths and `blogPath` helpers in `@openblog/core`, not by this file.
+If the configured public base is different, for example `/journal` or `/blog/journal`, matching public paths are rewritten to the internal `/blog` segment. Paths outside that base are untouched. An empty or `/` base publishes the blog at the root. Public-prefix matching precedes internal-path bypass so nested prefixes remain usable.
 
 ---
 

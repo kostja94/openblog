@@ -5,7 +5,13 @@ export type {
   BlogIndexData,
   AdjacentPosts,
 } from "./types/post";
-export { postFrontmatterSchema, postFrontmatterBaseSchema, categoryToSlug, tagToSlug, authorToSlug, createPostFrontmatterSchema, validatePostFrontmatter } from "./types/post";
+export { postFrontmatterSchema, postFrontmatterBaseSchema, normalizeTag, createPostFrontmatterSchema, validatePostFrontmatter } from "./types/post";
+export { authorProfileSchema } from "./types/author";
+export type { AuthorProfile } from "./types/author";
+export { categoryProfileSchema } from "./types/category";
+export type { CategoryProfile, ResolvedCategory } from "./types/category";
+export { ARTICLE_TYPE_LABELS, articleTypeSchema } from "./types/post";
+export { getPostCategories, getCategoryAncestors } from "./utils/categories";
 
 export type {
   OpenBlogConfig,
@@ -44,9 +50,18 @@ export {
 
 export type { SiteRuntime, SiteHelpers } from "./site/context";
 export { resolveSiteRuntime, createSiteHelpers } from "./site/context";
+export { extractMarkdownReferences } from "./utils/article";
+export { ARCHIVE_PAGE_SIZE, getArchivePagination, archivePagePath, parseArchivePage, paginatePosts } from "./utils/pagination";
+export type { ArchivePagination } from "./utils/pagination";
 
 export {
   buildBlogPostingJsonLd,
+  buildFaqJsonLd,
+  getPostSocialImage,
+  buildCategoryCollectionJsonLd,
+  buildBlogIndexJsonLd,
+  buildAuthorJsonLd,
+  buildAuthorProfileJsonLd,
   buildBreadcrumbJsonLd,
   getArticleBreadcrumbItems,
   getCategoryBreadcrumbItems,
@@ -72,8 +87,12 @@ export {
   getReadingMinutes,
   stripDuplicateH1,
   extractCoverImage,
+  extractArticleFaq,
+  validateArticleContent,
   extractLeadParagraph,
   extractToc,
+  remarkHeadingIds,
+  extractArticleSections,
   slugifyHeading,
   resolvePostImageUrl,
   extractTldrFromContent,

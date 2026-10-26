@@ -47,14 +47,20 @@ function validateContract(name, contract) {
   const externalCatalogPath = path.join(externalRoot, contract.catalog);
   assert(fs.existsSync(externalCatalogPath), `${name}: missing external catalog ${externalCatalogPath}`);
   const ids = catalogIds(JSON.parse(fs.readFileSync(externalCatalogPath, "utf8")));
-  for (const id of seen) assert(ids.has(id), `${name}: external catalog does not define ${id}`);
+  for (const implementation of contract.implementations) {
+    assert(ids.has(implementation.id), `${name}: external catalog does not define ${implementation.id}`);
+    assert(
+      fs.existsSync(path.join(externalRoot, implementation.reference)),
+      `${name}: missing external reference ${implementation.reference}`,
+    );
+  }
   return `${name}: local paths and ${seen.size} external IDs valid`;
 }
 
 function renderTable(contract) {
   const rows = contract.implementations.map((item) => {
     const local = `[\`${item.path}\`](${relativeLink(documentationPath, item.path)})`;
-    const external = `[${item.name}](${contract.repository}/blob/main/${contract.catalog})`;
+    const external = `[${item.name}](${contract.repository}/blob/main/${item.reference})`;
     return `| ${local} | \`${item.id}\` | ${external} |`;
   });
   return [

@@ -20,7 +20,7 @@ When someone opens this repo **without a clear task**, **ask which path applies*
 
 > OpenBlog has two common paths:  
 > 1. **Existing product site** → integrate `/blog` via [INTEGRATION.md](./INTEGRATION.md) (recommended)  
-> 2. **Try it first** → `npm run create-openblog -- my-blog` or `npx create-openblog` (after npm publish)  
+> 2. **Try it first** → clone the repo, then `npm run create-openblog -- my-blog` (or `npm install && npm run dev` for a quick demo)
 > Which applies to you? If you have a product site URL, share it.
 
 Do **not** default to `create-openblog` if they mention an existing website, product URL, chrome, or navbar alignment.
@@ -51,23 +51,28 @@ Layers are decoupled under `packages/`. Users customize via **`openblog.config.t
 
 - Posts: `templates/next/content/blog/{slug}.md` (default; see `content.options.dir` in config)
 - Filename must match frontmatter `slug` (kebab-case)
+- Article slugs `page`, `category`, and `author` are reserved for navigation routes.
 
 ## Frontmatter schema
+
+This section describes the current runtime schema. For author and taxonomy requirements, read the [approved author and taxonomy contract](./docs/features.md#approved-author-and-taxonomy-contract).
 
 Defined in `@openblog/core` (`postFrontmatterSchema`). Required fields:
 
 ```yaml
 title: string
 description: string   # 80–320 chars, used for SEO meta
+dek: string           # required, reader-facing article introduction
+excerpt: string       # required, card / featured / RSS summary
 slug: kebab-case
 date: YYYY-MM-DD
-author: string
-category: string
+authors: [author-id]  # ordered IDs from content/authors/{id}.json
+categories: [category-id] # ordered, unique existing IDs from content/categories/{id}.json
+articleType: guide     # optional; independent of categories, tags, featured status and layout
 tags: string[]        # optional
 draft: false         # optional, default false
 updated: YYYY-MM-DD  # optional
 cover: /images/...   # optional, featured image for OG (not body first image)
-tldr: string         # optional, 40–320 chars; else ## TL;DR section in body
 ```
 
 Run validation before finishing:
@@ -76,9 +81,32 @@ Run validation before finishing:
 npm run validate:posts
 ```
 
+This command also verifies local `cover` assets in `public/` and their PNG social-image conversion. Local source files remain unchanged; published local covers produce a static `/og.png` under the article URL. External covers are not downloaded and are reported as unverified. See [image behavior](./docs/features.md#optional-components-componentsoptional).
+
+### Author identities
+
+Author profiles live in `content/authors/{id}.json`, beside the blog directory. Required profile fields are `id`, `slug`, `name`, and `type` (`Person` or `Organization`); optional fields are `bio`, `avatar`, `experience`, `linkedin`, and `sameAs`. Article `authors` is an ordered, unique list of existing IDs. Unknown references, duplicate page slugs, and filename/id mismatches fail validation. Names do not generate IDs or page URLs. The byline, author card, author page, RSS, sitemap, and Schema use the resolved profiles. Missing personal details must not be invented. Biography drafting and accounts are not implemented.
+
+### Article copy responsibilities
+
+Categories live in `content/categories/{id}.json`, beside the blog directory, with required `id`, `slug`, `name`, `intro` (reader-facing), and `description` (SEO), plus optional `parent` referencing another category ID. Articles use an ordered, unique `categories` ID list; the singular `category` field is rejected. There is no separately maintained primary category. Names and page slugs come from the category records. Unknown references/parents, hierarchy cycles, duplicate slugs, and filename/id mismatches fail validation. A parent archive automatically includes descendant articles, deduplicated even when an article directly selects both parent and child. Only categories with published direct or descendant articles appear in the index, archive pages, and sitemap. Direct assignments drive article badges, RSS categories and articleSection; resolved ancestors drive hierarchy breadcrumbs, parent collections and their Schema. Tags remain non-link labels and article keywords, without independent archive URLs.
+
+`articleType` is optional: `tutorial`, `guide`, `case-study`, `opinion`, `product-introduction`, `announcement`, `comparison`, or `reference`. Labels are defined once in `ARTICLE_TYPE_LABELS` and shared by UI and Schema `genre`. A missing type is not inferred. It does not select a layout, add a category, or create a type archive.
+
+`description` is the SEO description, including article metadata and JSON-LD. `dek` is the reader-facing introduction; `excerpt` is the summary used in cards, featured collections, and RSS. All three fields are required and independently supplied. Reader copy does not require a marketing CTA.
+
+Missing, blank, or non-text reader fields fail validation; consumers use their designated field directly. Do not substitute `description`, `dek`, or `excerpt` for one another or add legacy compatibility branches. Custom adapters must satisfy the same `PostMeta` contract. UI truncation does not change stored text or RSS content.
+
+Publication validation also requires real `YYYY-MM-DD` dates (`updated` must not precede `date`), non-empty unique tags, and one authored FAQ section in each published article. FAQ questions use H3 headings or standalone bold question paragraphs ending in `?`/`？`, each followed by a non-empty answer. Drafts may omit FAQ content; do not invent answers. The visible Markdown FAQ is also the source of FAQPage Schema. See [current validation and Schema behavior](./docs/features.md#optional-components-componentsoptional).
+
+`validate:posts` also checks references in published Markdown offline. Inline and reference-style local images/files resolve as browser URLs against the article URL and must exist inside `public/`, including symlink boundaries; local images use the image-integrity inspector. Managed blog links must resolve to published/enabled article, author, category, pagination or feed routes. Local fragments share the renderer's heading aliases; cross-article fragments must use actual rendered IDs such as `#content-introduction`, `#faq-question` or `#article-faq`. Missing files, broken managed routes, unsafe URLs and invalid article anchors fail validation. Empty image alt text and undefined explicit reference labels are warnings. Code examples are not scanned, external URLs are not fetched, and ordinary host-site pages outside the configured blog base are not validated. Diagnostics report body-relative lines, not frontmatter line numbers.
+
+TLDR is authored only in an optional `## TL;DR` Markdown section, not frontmatter. A present section must be non-empty and unique. `components.optional.tldr` controls separate presentation only: disabling it leaves the authored summary in the body. Do not substitute `excerpt`, `dek`, or `description` for missing summary content.
+
 ## URL rules
 
 - Canonical URLs have **no trailing slash**
+- Blog and category archives use 12 articles per page. Page one uses the archive base URL; later pages use `/page/{number}`, have self-canonical metadata and page-specific CollectionPage Schema, and are included in the sitemap. Invalid/out-of-range page routes return 404. Featured content appears on the blog's first page only; published articles remain reachable through the complete paginated list.
 - Internal links in Markdown use paths from `blogPath()`:
   - **standalone / subdirectory:** `/blog/{slug}`
   - **subdomain:** `/{slug}` (public URL; files still live under `content/blog/`)
@@ -88,6 +116,8 @@ npm run validate:posts
 - **Site Chrome** (navbar/footer/logo): `openblog.config.ts` → `chrome`, edit `src/chrome/site-chrome.ts`
 - **Blog Chrome** (breadcrumbs, article UI): `packages/components` + `components.optional.*`
 - Do not put navbar/footer in `packages/components`
+
+**Component SSOT:** [Bricks](https://github.com/kostja94/bricks) owns reusable component responsibilities and construction guidance. When a task requires a new or substantially redesigned named component, use its `component-builder`; OpenBlog owns the concrete runtime implementation and configuration. See the generated [implementation mapping](./docs/component-model.md).
 
 ## Do not break
 
@@ -138,7 +168,7 @@ Taxonomy and feeds are toggled in **`openblog.config.ts`** → `features` (all d
 | Flag | Effect when `false` |
 |------|---------------------|
 | `categories` | No `/blog/category/[slug]` routes |
-| `tags` | No tag routes; `tagsList` UI off |
+| `tags` | `tagsList` UI and article Schema keywords off; no tag routes in either state |
 | `authors` | No author routes; author UI off |
 | `rss` | No `/blog/rss.xml` feed |
 
@@ -162,4 +192,6 @@ npm run dev          # http://localhost:3000/blog
 npm run validate:posts
 npm run theme:sync
 npm run build
+npm run check        # tests/contracts (monorepo), lint, validation, build, output verification
+npm run check:full   # monorepo only: also test fresh standalone scaffold
 ```

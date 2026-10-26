@@ -38,14 +38,9 @@ for (const entry of fs.readdirSync(packagesSource, { withFileTypes: true })) {
   copyDir(path.join(packagesSource, entry.name), path.join(scaffoldPackagesDir, entry.name));
 }
 
-const AGENTS_DOC =
-  "https://github.com/kostja94/openblog/blob/main/AGENTS.md";
-
 const featuresSource = path.join(monorepoRoot, "docs/features.md");
-if (fs.existsSync(featuresSource)) {
-  let featuresContent = fs.readFileSync(featuresSource, "utf8");
-  featuresContent = featuresContent.replaceAll("../AGENTS.md", AGENTS_DOC);
-  fs.writeFileSync(path.join(scaffoldRoot, "FEATURES.md"), featuresContent);
-}
+fs.mkdirSync(path.join(scaffoldRoot, "docs"), { recursive: true });
+fs.copyFileSync(featuresSource, path.join(scaffoldRoot, "docs/features.md"));
+fs.copyFileSync(path.join(monorepoRoot, "AGENTS.md"), path.join(scaffoldRoot, "AGENTS.md"));
 
 console.log(`Bundled scaffold assets to ${scaffoldRoot}`);

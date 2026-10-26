@@ -68,7 +68,7 @@ Most product teams already review website code and deployments in Git. OpenBlog 
 |---|---|
 | Markdown + YAML frontmatter in Git | Portable content, version history, searchable files, and reviewable diffs |
 | Product-site integration | Mount at `/blog` and reuse the host site's domain, navigation, logo, and design language |
-| Static blog routes | Crawlable list, article, category, tag, and author pages without a runtime content API |
+| Static blog routes | Crawlable list, article, category, and author pages without a runtime content API; tags remain labels |
 | Blog SEO primitives | Canonical URLs, sitemap, RSS, robots, metadata, and structured data are part of the module |
 | Agent contracts | `AGENTS.md`, Skills, schemas, and validation tell coding agents how to change the system safely |
 | Decoupled packages | Core, content, components, themes, and frontend adapters can evolve independently |
@@ -94,7 +94,8 @@ Posts live under `templates/next/content/blog/*.md`. The filename matches the sl
 ## What ships
 
 - Blog index and article routes
-- Category, tag, and author archives
+- Static pagination for blog and category archives (12 articles per page), self-canonical page URLs, and page-specific structured data
+- Category and author archives; non-link tag labels
 - RSS, sitemap, robots, canonical metadata, and JSON-LD
 - Configurable site header, footer, logo, navigation, and home URL
 - Theme presets and generated CSS tokens
@@ -121,7 +122,11 @@ Reverse-proxy and asset-prefix details live in [INTEGRATION.md](./INTEGRATION.md
 
 OpenBlog also draws on broader product-site work documented by Alignify across **100+ AI products and partners**. That number describes Alignify's service and research experience—not 100+ verified OpenBlog installations. See the published [customer stories and partner scope](https://alignify.co/customer-stories).
 
-Repository-level evidence is reproducible: CI installs dependencies, runs unit tests, builds a fresh scaffold, lints the Next.js template, validates posts, and completes a production build.
+Run `npm run check` for unit tests, agent contracts, lint, content/assets validation, production build, and built-output checks. `npm run check:full` also builds a fresh scaffold with default and disabled optional features; CI uses this full check. Generated standalone projects have their own `npm run check` for lint, validation, build, and output verification.
+
+Content checks include published Markdown's local images/attachments, managed blog links and article anchors. Broken local references block the build; missing image alt text and undefined explicit reference labels warn. External URLs are not crawled, and ordinary host-site pages outside the blog namespace remain outside this validator's scope.
+
+Output verification checks article/FAQ/breadcrumb/author/category/index JSON-LD against the shared content source, matches OG/Twitter images, and verifies local social PNG dimensions. It loads the same production environment as Next.js. It does not claim live crawler acceptance or search rich-result eligibility.
 
 ## Architecture comparison
 
@@ -160,16 +165,19 @@ A post starts with validated frontmatter:
 ---
 title: "Your post title"
 description: "A useful 80–320 character description for search and article discovery."
+dek: "A reader-facing introduction to the article, without a search-result CTA."
+excerpt: "A concise summary for collection cards and feed readers."
 slug: "your-post-slug"
 date: "2026-09-25"
-author: "Your team"
-category: "engineering"
+authors: ["site"] # IDs from content/authors/{id}.json
+categories: ["existing-category-id"] # ordered existing IDs from content/categories/
+articleType: guide # optional; independent content form, not a layout
 tags: ["open-source", "blog"]
 draft: false
 ---
 ```
 
-The complete schema, URL rules, content paths, and validation requirements are maintained in [AGENTS.md](./AGENTS.md).
+The complete schema, URL rules, content paths, and validation requirements are maintained in [AGENTS.md](./AGENTS.md). `description`, `dek`, and `excerpt` are required independent fields for search metadata, the article introduction, and collection/feed summaries respectively; they do not fall back to one another.
 
 ## Agent and ecosystem contracts
 
@@ -209,7 +217,7 @@ npm run validate:posts
 npm run build
 ```
 
-The repository uses Next.js App Router, TypeScript, Markdown with `gray-matter`, Zod, Tailwind CSS, Vitest, and npm workspaces.
+The repository uses Next.js App Router, TypeScript, Markdown with YAML frontmatter parsed by `yaml`, Zod, Tailwind CSS, Vitest, and npm workspaces.
 
 ## Roadmap
 

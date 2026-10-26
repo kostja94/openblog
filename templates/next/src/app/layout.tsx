@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang={site.locale.replace(/_/g, "-")}
       className={`${inter.variable} ${getThemeColorModeClass()} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--ob-color-bg)] text-[var(--ob-color-text)]">

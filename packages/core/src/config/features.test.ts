@@ -48,6 +48,14 @@ describe("resolveFeatures", () => {
 });
 
 describe("resolveOptionalComponents", () => {
+  it("enables the reading foundation while keeping latest and related independent", () => {
+    const resolved = resolveOptionalComponents(minimalConfig());
+    expect(resolved.toc).toBe(true);
+    expect(resolved.tldr).toBe(true);
+    expect(resolved.relatedPosts).toBe(true);
+    expect(resolved.latestPosts).toBe(false);
+    expect(resolveOptionalComponents({ ...minimalConfig(), components: { optional: { relatedPosts: false, latestPosts: true } } }).latestPosts).toBe(true);
+  });
   it("gates tagsList when features.tags is false", () => {
     const resolved = resolveOptionalComponents({
       ...minimalConfig(),

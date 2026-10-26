@@ -1,9 +1,9 @@
 {
   "$schema": "../schemas/agent-contracts.schema.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "documentation": {
     "date": "2026-08-29",
-    "updated": "2026-09-25"
+    "updated": "2026-09-28"
   },
   "pagina": {
     "repository": "https://github.com/kostja94/pagina",
@@ -12,11 +12,13 @@
       {
         "id": "blog-index",
         "name": "Blog Index",
+        "reference": "skills/page-builder/references/pages/blog-index.md",
         "path": "templates/next/src/app/blog/page.tsx"
       },
       {
         "id": "article",
         "name": "Article Page",
+        "reference": "skills/page-builder/references/pages/article.md",
         "path": "templates/next/src/app/blog/[slug]/page.tsx"
       }
     ]
@@ -26,34 +28,46 @@
     "catalog": "catalog/components.json",
     "implementations": [
       {
-        "id": "blog-index",
-        "name": "Blog Index",
+        "id": "post-collection",
+        "name": "Post Collection",
+        "reference": "skills/component-builder/references/components/post-collection.md",
         "path": "packages/components/src/required/blog-index.tsx"
       },
       {
-        "id": "article-layout",
-        "name": "Article Layout",
+        "id": "article-content-layout",
+        "name": "Article Content Layout",
+        "reference": "skills/component-builder/references/components/article-content-layout.md",
         "path": "packages/components/src/required/article-layout.tsx"
       },
       {
         "id": "breadcrumb",
         "name": "Breadcrumb",
+        "reference": "skills/component-builder/references/components/breadcrumb.md",
         "path": "packages/components/src/required/breadcrumbs.tsx"
       },
       {
         "id": "author-bio",
         "name": "Author Bio",
+        "reference": "skills/component-builder/references/components/author-bio.md",
         "path": "packages/components/src/optional/author-box.tsx"
       },
       {
         "id": "table-of-contents",
         "name": "Table of Contents",
+        "reference": "skills/component-builder/references/components/table-of-contents.md",
         "path": "packages/components/src/optional/toc.tsx"
       },
       {
         "id": "social-share",
         "name": "Social Share",
+        "reference": "skills/component-builder/references/components/social-share.md",
         "path": "packages/components/src/optional/share-bar.tsx"
+      },
+      {
+        "id": "faq-section",
+        "name": "FAQ Section",
+        "reference": "skills/component-builder/references/components/faq-section.md",
+        "path": "packages/components/src/required/faq-section.tsx"
       }
     ]
   }

@@ -1,5 +1,5 @@
 import type { AdjacentPosts, BlogIndexData, Post, PostMeta } from "@openblog/core";
-import { tagToSlug } from "@openblog/core";
+import { normalizeTag, paginatePosts, getPostCategories } from "@openblog/core";
 
 export interface ContentAdapter {
   listPosts(includeDrafts?: boolean): Post[];
@@ -11,26 +11,25 @@ export function toMeta(post: Post): PostMeta {
   return meta;
 }
 
-export function getBlogIndexData(adapter: ContentAdapter): BlogIndexData {
+export function getBlogIndexData(adapter: ContentAdapter, page = 1): BlogIndexData {
   const posts = adapter.listPosts().map(toMeta);
-  const featured = posts[0] ?? null;
-  const latest = posts.slice(0, 6);
-  const byCategory: Record<string, PostMeta[]> = {};
+  const featured = page === 1 ? posts[0] ?? null : null;
+  const { posts: latest, pagination } = paginatePosts(posts, page);
+  const byCategory: Record<string, PostMeta[]> = Object.create(null);
+  const categoryNames = new Map<string, string>();
 
   for (const post of posts) {
-    if (!post.categorySlug) {
-      continue;
+    for (const category of getPostCategories(post, true)) {
+      categoryNames.set(category.slug, category.name);
+      if (!byCategory[category.slug]) byCategory[category.slug] = [];
+      byCategory[category.slug]!.push(post);
     }
-    if (!byCategory[post.categorySlug]) {
-      byCategory[post.categorySlug] = [];
-    }
-    byCategory[post.categorySlug]!.push(post);
   }
 
   const categories = Object.entries(byCategory)
     .map(([slug, items]) => ({
       slug,
-      name: items[0]?.category ?? slug,
+      name: categoryNames.get(slug)!,
       count: items.length,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -38,9 +37,11 @@ export function getBlogIndexData(adapter: ContentAdapter): BlogIndexData {
   return {
     featured,
     latest,
-    byCategory,
+    // Serialize a normal object across React's server/client boundary.
+    byCategory: { ...byCategory },
     categories,
     articleCount: posts.length,
+    pagination,
   };
 }
 
@@ -51,7 +52,7 @@ export function getPostsByCategory(
   return adapter
     .listPosts()
     .map(toMeta)
-    .filter((post) => post.categorySlug === categorySlug);
+    .filter((post) => getPostCategories(post, true).some((category) => category.slug === categorySlug));
 }
 
 export function getPostsByTag(
@@ -61,7 +62,7 @@ export function getPostsByTag(
   return adapter
     .listPosts()
     .map(toMeta)
-    .filter((post) => post.tags.some((tag) => tagToSlug(tag) === tagSlug));
+    .filter((post) => post.tags.some((tag) => normalizeTag(tag) === normalizeTag(tagSlug)));
 }
 
 export function getPostsByAuthor(
@@ -71,7 +72,7 @@ export function getPostsByAuthor(
   return adapter
     .listPosts()
     .map(toMeta)
-    .filter((post) => post.author && tagToSlug(post.author) === authorSlug);
+    .filter((post) => post.authors.some((author) => author.slug === authorSlug));
 }
 
 export function getRelatedPosts(
@@ -79,7 +80,7 @@ export function getRelatedPosts(
   post: PostMeta,
   limit = 3,
 ): PostMeta[] {
-  const postTagSlugs = new Set(post.tags.map(tagToSlug));
+  const postTagSlugs = new Set(post.tags.map(normalizeTag));
 
   return adapter
     .listPosts()
@@ -88,14 +89,12 @@ export function getRelatedPosts(
     .map((candidate) => {
       let score = 0;
       if (
-        post.categorySlug &&
-        candidate.categorySlug &&
-        candidate.categorySlug === post.categorySlug
+        getPostCategories(post, true).some((category) => getPostCategories(candidate, true).some((item) => item.id === category.id))
       ) {
         score += 10;
       }
       for (const tag of candidate.tags) {
-        if (postTagSlugs.has(tagToSlug(tag))) {
+        if (postTagSlugs.has(normalizeTag(tag))) {
           score += 1;
         }
       }
@@ -134,7 +133,7 @@ export interface ContentService {
   adapter: ContentAdapter;
   listPosts: ContentAdapter["listPosts"];
   getPost: ContentAdapter["getPost"];
-  getBlogIndexData: () => BlogIndexData;
+  getBlogIndexData: (page?: number) => BlogIndexData;
   getPostsByCategory: (categorySlug: string) => PostMeta[];
   getPostsByTag: (tagSlug: string) => PostMeta[];
   getPostsByAuthor: (authorSlug: string) => PostMeta[];
@@ -147,7 +146,7 @@ export function createContentService(adapter: ContentAdapter): ContentService {
     adapter,
     listPosts: (includeDrafts) => adapter.listPosts(includeDrafts),
     getPost: (slug, includeDrafts) => adapter.getPost(slug, includeDrafts),
-    getBlogIndexData: () => getBlogIndexData(adapter),
+    getBlogIndexData: (page) => getBlogIndexData(adapter, page),
     getPostsByCategory: (categorySlug) => getPostsByCategory(adapter, categorySlug),
     getPostsByTag: (tagSlug) => getPostsByTag(adapter, tagSlug),
     getPostsByAuthor: (authorSlug) => getPostsByAuthor(adapter, authorSlug),

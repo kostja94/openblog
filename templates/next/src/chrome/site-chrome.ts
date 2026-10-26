@@ -1,7 +1,9 @@
 import type { OpenBlogChromeNavLink } from "@openblog/core";
 
 import { config } from "@/lib/openblog-config";
-import { blogPath, site } from "@/config/site";
+import { siteHelpers } from "@/lib/openblog-config";
+import { resolveChromeBrand as resolveBrand } from "@openblog/core";
+import { defaultChromeLinks } from "./default-links";
 
 export type SiteNavLink = OpenBlogChromeNavLink;
 
@@ -13,47 +15,22 @@ export type SiteFooterColumn = {
 export { resolveChromeBrand } from "@openblog/core";
 export { config as openblogConfig };
 
-const DEFAULT_PRODUCT_HOME = "https://openblog.ai";
+const defaults = defaultChromeLinks(config, siteHelpers);
 
 function getProductHome(): string {
-  return config.chrome?.siteUrl ?? config.chrome?.homeUrl ?? DEFAULT_PRODUCT_HOME;
+  return resolveBrand(config).homeUrl;
 }
 
 function defaultHeaderLinks(): SiteNavLink[] {
-  const productHome = getProductHome();
-  return [
-    { label: "Product", href: productHome, external: true },
-    { label: "Docs", href: `${site.github}#readme`, external: true },
-    { label: "Blog", href: blogPath(), match: "blog" },
-    { label: "GitHub", href: site.github, external: true },
-  ];
+  return defaults.header;
 }
 
 function defaultFooterColumns(): SiteFooterColumn[] {
-  return [
-    {
-      title: "OpenBlog",
-      links: [
-        { label: "Blog", href: blogPath(), match: "blog" },
-        {
-          label: "Origin story",
-          href: blogPath("how-i-built-openblog-open-source-blog-module"),
-          match: "exact",
-        },
-        { label: "GitHub", href: site.github, external: true },
-      ],
-    },
-  ];
+  return defaults.footer;
 }
 
 function defaultFooterLegalLinks(): SiteNavLink[] {
-  return [
-    {
-      label: "MIT License",
-      href: `${site.github}/blob/main/LICENSE`,
-      external: true,
-    },
-  ];
+  return defaults.legal;
 }
 
 /** Header nav — config.chrome.nav overrides defaults */

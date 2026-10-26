@@ -48,7 +48,7 @@ When working **inside the OpenBlog monorepo**, read `AGENTS.md` and skill files 
 
 > OpenBlog has two common paths:  
 > 1. **Existing product site** → integrate `/blog` via INTEGRATION.md (recommended)  
-> 2. **Try it first** → `npx create-openblog my-blog`  
+> 2. **Try it first** → clone the repo, then `npm run create-openblog -- my-blog`
 > Which applies to you? If you have a product site URL, share it.
 
 | User situation | Action | Follow-up skill |
@@ -84,11 +84,11 @@ Summary:
 Read **`setup-blog-module`** skill.
 
 ```bash
-npx create-openblog my-blog
+git clone https://github.com/kostja94/openblog.git
+cd openblog
+npm run create-openblog -- my-blog
 cd my-blog && npm install && npm run dev
 ```
-
-From monorepo: `npm run create-openblog -- my-blog`
 
 Configure `openblog.config.ts` (site, theme, `features`, `components.optional`). Run `npm run theme:sync` after theme changes.
 
@@ -112,6 +112,8 @@ Configure `openblog.config.ts` (site, theme, `features`, `components.optional`).
 | **Blog routes + theme + chrome** | List, post, taxonomy — styled to match product site |
 | **SEO primitives** | Sitemap, RSS, robots, canonical, JSON-LD, static pages |
 | **Agent contract** | `AGENTS.md` + skills for schema and publish rules |
+
+For a new or substantially redesigned named interface component, route to [Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder). Reuse the target project's components first; OpenBlog remains the owner of its concrete runtime implementations.
 
 Optional `features` toggles: categories, tags, authors, RSS (see `docs/features.md` in repo).
 

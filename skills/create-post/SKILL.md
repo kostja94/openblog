@@ -14,7 +14,7 @@ For content strategy, keyword targeting, GEO, or post optimization → use **mar
 1. Read `AGENTS.md` and inspect existing posts in `content/blog/`.
 2. Confirm the user supplied content or a clear brief; do not invent long-form copy without input.
 3. Choose a unique kebab-case `slug` matching the filename.
-4. Write frontmatter that passes `postFrontmatterSchema` (description 80–320 chars).
+4. Write frontmatter that passes `postFrontmatterSchema`; follow the article copy responsibilities in `AGENTS.md` instead of substituting fields for one another. Select existing author IDs from `content/authors/` and an ordered, unique `categories` ID list from `content/categories/`. Ancestors are derived; do not repeat them merely to populate parent archives. Optional `articleType` follows the independent values defined in `AGENTS.md`, not a layout name. Do not derive identities, category URLs, or credentials from display names. Tags are non-link labels, not archive-page destinations.
 5. Write Markdown body with:
    - One `#` title (optional; stripped if duplicate of frontmatter title)
    - `##` sections for structure
@@ -29,10 +29,12 @@ Create the file at `templates/next/content/blog/{slug}.md`.
 ---
 title: ""
 description: ""
+dek: ""
+excerpt: ""
 slug: ""
 date: "YYYY-MM-DD"
-author: "Open Blog Team"
-category: ""
+authors: ["existing-author-id"] # select actual IDs from content/authors/
+categories: ["existing-category-id"] # select actual IDs from content/categories/
 tags: []
 draft: false
 ---

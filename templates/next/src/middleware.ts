@@ -9,42 +9,28 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 export function middleware(request: NextRequest) {
-  if (process.env.DEPLOY_MODE !== "subdomain") {
-    return NextResponse.next();
-  }
-
+  // Next config injects the same resolved values used by UI, metadata and feeds.
+  const mode = process.env.OPENBLOG_DEPLOY_MODE;
+  const base = process.env.OPENBLOG_BLOG_BASE_PATH ?? "/blog";
+  if (mode !== "subdomain" && base === "/blog") return NextResponse.next();
   const { pathname } = request.nextUrl;
-
-  if (
-    pathname.startsWith("/blog") ||
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/api") ||
-    pathname.includes(".")
-  ) {
-    return NextResponse.next();
+  const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  let suffix: string;
+  if (mode !== "subdomain" && base && base !== "/") {
+    if (!under(base)) return NextResponse.next();
+    suffix = pathname.slice(base.length) || "/";
+  } else {
+    if (under("/blog") || under("/_next") || under("/api")) return NextResponse.next();
+    suffix = pathname;
   }
-
-  if (pathname === "/") {
-    return NextResponse.rewrite(new URL("/blog", request.url));
-  }
-
-  if (pathname.startsWith("/category/") || pathname.startsWith("/tag/") || pathname.startsWith("/author/")) {
-    return NextResponse.rewrite(new URL(`/blog${pathname}`, request.url));
-  }
-
-  if (pathname === "/sitemap.xml") {
-    return NextResponse.rewrite(new URL("/blog/sitemap.xml", request.url));
-  }
-
-  // FEATURES_RSS is injected at build time from openblog.config via next.config env.
-  if (pathname === "/rss.xml") {
-    if (process.env.FEATURES_RSS === "false") {
-      return NextResponse.next();
-    }
-    return NextResponse.rewrite(new URL("/blog/rss.xml", request.url));
-  }
-
-  return NextResponse.rewrite(new URL(`/blog${pathname}`, request.url));
+  const socialImage = /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/og\.png$/.test(suffix);
+  const sitemap = suffix === "/sitemap.xml";
+  const feed = suffix === "/rss.xml";
+  if (feed && process.env.FEATURES_RSS === "false") return NextResponse.next();
+  if (!socialImage && !sitemap && !feed && suffix.includes(".")) return NextResponse.next();
+  const target = request.nextUrl.clone();
+  target.pathname = suffix === "/" ? "/blog" : `/blog${suffix}`;
+  return NextResponse.rewrite(target);
 }
 
 export const config = {

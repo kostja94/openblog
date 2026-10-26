@@ -1,8 +1,11 @@
+import { extractArticleSections } from "./article";
+
 export function formatPostDate(date: string): string {
   return new Date(date).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -24,7 +27,7 @@ export function getReadingMinutes(content: string): number {
 }
 
 export function stripDuplicateH1(content: string, title: string): string {
-  const lines = content.split("\n");
+  const lines = content.trimStart().split("\n");
   if (!lines[0]?.startsWith("# ")) {
     return content;
   }
@@ -69,36 +72,7 @@ export function extractLeadParagraph(content: string): string | null {
   return null;
 }
 
-export function extractToc(
-  content: string,
-): { id: string; title: string; level: number }[] {
-  const items: { id: string; title: string; level: number }[] = [];
-
-  for (const line of content.split("\n")) {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim());
-    if (!match) {
-      continue;
-    }
-
-    const level = match[1].length;
-    const title = match[2].replace(/\{#.+}$/, "").trim();
-    const id = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
-    items.push({ id, title, level });
-  }
-
-  return items;
-}
-
-export function slugifyHeading(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+export { extractToc, slugifyHeading, remarkHeadingIds, extractArticleSections, extractArticleFaq, validateArticleContent } from "./article";
 
 /** Resolve post image to absolute URL for OG / JSON-LD */
 export function resolvePostImageUrl(
@@ -119,39 +93,7 @@ export function resolvePostImageUrl(
 
 /** Extract ## TL;DR section from markdown body */
 export function extractTldrFromContent(content: string): string | null {
-  const lines = content.split("\n");
-  let inTldr = false;
-  const parts: string[] = [];
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-
-    if (/^##\s+TL;DR\s*$/i.test(trimmed)) {
-      inTldr = true;
-      continue;
-    }
-
-    if (inTldr) {
-      if (/^##\s+/.test(trimmed)) {
-        break;
-      }
-
-      if (!trimmed || trimmed.startsWith("#")) {
-        continue;
-      }
-
-      const bullet = trimmed.replace(/^[-*]\s+/, "").trim();
-      if (bullet) {
-        parts.push(bullet);
-      }
-    }
-  }
-
-  if (!parts.length) {
-    return null;
-  }
-
-  return parts.join(" ");
+  return extractArticleSections(content, true).tldr ?? null;
 }
 
 export function cn(...classes: (string | false | null | undefined)[]): string {

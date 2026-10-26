@@ -4,4 +4,4 @@ export type {
   PostFrontmatter,
   BlogIndexData,
 } from "@openblog/core";
-export { postFrontmatterSchema, categoryToSlug } from "@openblog/core";
+export { postFrontmatterSchema } from "@openblog/core";

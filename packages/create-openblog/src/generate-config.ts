@@ -21,13 +21,11 @@ const config = defineConfig({
     description:
       "An open-source blog built with OpenBlog — Markdown in Git, SEO built in, and agent-ready.",
     locale: "en-US",
-    url: "http://localhost:3000",
+    // SITE_URL sets the origin; set site.url only to explicitly override it.
   },
 
   chrome: {
     mode: "openblog-default",
-    siteUrl: "http://localhost:3000",
-    homeUrl: "http://localhost:3000",
     logoAlt: ${JSON.stringify(siteName)},
   },
 
@@ -61,13 +59,13 @@ const config = defineConfig({
       "markdown",
     ],
     optional: {
-      toc: false,
+      toc: true,
       relatedPosts: true,
       shareBar: true,
       tagsList: true,
       tldr: true,
       xEmbed: false,
-      authorBox: false,
+      authorBox: true,
       prevNext: false,
     },
   },

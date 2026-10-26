@@ -6,10 +6,11 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./local-md": "./src/local-md/index.ts"
+    "./local-md": "./src/local-md/index.ts",
+    "./local-md/references": "./src/local-md/references.ts"
   },
   "dependencies": {
     "@openblog/core": "*",
-    "gray-matter": "^4.0.3"
+    "yaml": "^2.8.1"
   }
 }

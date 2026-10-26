@@ -1,4 +1,4 @@
-import type { Post, PostMeta } from "@openblog/core";
+import type { Post, PostMeta, CategoryProfile } from "@openblog/core";
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
@@ -34,8 +34,10 @@ export function getArticleBreadcrumbItemsForPost(
 export function getCategoryBreadcrumbItemsForCategory(
   categoryName: string,
   categorySlug: string,
+  page = 1,
+  ancestors: CategoryProfile[] = [],
 ) {
-  return getCategoryBreadcrumbItems(categoryName, categorySlug, siteHelpers);
+  return getCategoryBreadcrumbItems(categoryName, categorySlug, siteHelpers, page, ancestors);
 }
 
 export {

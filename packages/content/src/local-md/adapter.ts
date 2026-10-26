@@ -1,13 +1,13 @@
 import fs from "fs";
 import path from "path";
 
-import matter from "gray-matter";
+import { parseMarkdownFrontmatter } from "./frontmatter";
+import { loadAuthorDirectory, resolvePostAuthors } from "./authors";
+import { loadCategoryDirectory, resolvePostCategory } from "./categories";
 
 import {
-  categoryToSlug,
   createPostFrontmatterSchema,
-  extractCoverImage,
-  extractTldrFromContent,
+  postFrontmatterBaseSchema,
   getReadingMinutes,
   stripDuplicateH1,
   type Post,
@@ -31,7 +31,7 @@ export interface LocalMdAdapterOptions {
 
 function parseFile(filePath: string, features: ResolvedFeatures): Post {
   const raw = fs.readFileSync(filePath, "utf8");
-  const { data, content } = matter(raw);
+  const { data, content } = parseMarkdownFrontmatter(raw);
   const parsed = createPostFrontmatterSchema(features).parse(data);
   const slugFromFile = path.basename(filePath, ".md");
 
@@ -42,24 +42,26 @@ function parseFile(filePath: string, features: ResolvedFeatures): Post {
   }
 
   const body = stripDuplicateH1(content, parsed.title);
-  const coverImage = parsed.cover ?? extractCoverImage(body);
-  const tldr = parsed.tldr ?? extractTldrFromContent(body) ?? undefined;
+  const coverImage = parsed.cover;
+  const directory = features.categories ? loadCategoryDirectory(path.dirname(filePath)) : new Map();
+  const categories = features.categories ? parsed.categories!.map((id) => resolvePostCategory(id, directory)) : [];
 
   return {
     slug: parsed.slug,
     title: parsed.title,
     description: parsed.description,
+    dek: parsed.dek,
+    excerpt: parsed.excerpt,
     date: parsed.date,
     updated: parsed.updated,
-    author: parsed.author,
-    category: parsed.category,
-    categorySlug: parsed.category ? categoryToSlug(parsed.category) : undefined,
+    authors: features.authors ? resolvePostAuthors(parsed.authors!, loadAuthorDirectory(path.dirname(filePath))) : [],
+    categories,
+    articleType: parsed.articleType,
     tags: parsed.tags ?? [],
     draft: parsed.draft ?? false,
     readingMinutes: getReadingMinutes(body),
     cover: parsed.cover,
     coverImage,
-    tldr,
     content: body,
   };
 }
@@ -82,6 +84,7 @@ export function createLocalMdAdapter(options: LocalMdAdapterOptions): ContentAda
     },
 
     getPost(slug: string, includeDrafts = false): Post | undefined {
+      if (!postFrontmatterBaseSchema.shape.slug.safeParse(slug).success) return undefined;
       const filePath = path.join(contentDir, `${slug}.md`);
       if (!fs.existsSync(filePath)) {
         return undefined;

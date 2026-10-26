@@ -21,7 +21,6 @@ export function getBlogBasePath(): string {
 export const blogPath = siteHelpers.blogPath;
 export const postPath = siteHelpers.postPath;
 export const categoryPath = siteHelpers.categoryPath;
-export const tagPath = siteHelpers.tagPath;
 export const authorPath = siteHelpers.authorPath;
 export const absoluteUrl = siteHelpers.absoluteUrl;
 export const blogIndexUrl = siteHelpers.blogIndexUrl;

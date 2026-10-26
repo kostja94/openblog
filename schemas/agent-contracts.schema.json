@@ -34,10 +34,11 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "name", "path"],
+            "required": ["id", "name", "reference", "path"],
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
               "name": { "type": "string", "minLength": 1 },
+              "reference": { "type": "string", "minLength": 1 },
               "path": { "type": "string", "minLength": 1 }
             }
           }

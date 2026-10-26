@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 
-import { categoryToSlug } from "@openblog/core";
-
 import { useOpenBlog, useSiteHelpers } from "../provider";
 import { obBorder, obHoverBorder, obHoverText, obText } from "../tokens";
 
-export function CategoryBadge({ category }: { category: string }) {
+export function CategoryBadge({ category, slug }: { category: string; slug: string }) {
   const { features } = useOpenBlog();
   const site = useSiteHelpers();
 
   if (!features.categories) {
     return null;
   }
-
-  const slug = categoryToSlug(category);
 
   return (
     <Link

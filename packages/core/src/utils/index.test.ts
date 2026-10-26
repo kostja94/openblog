@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { extractToc, slugifyHeading } from "./index";
+import { extractToc, getPostExcerpt, slugifyHeading } from "./index";
+
+describe("getPostExcerpt", () => {
+  it("truncates only the presentation without modifying the supplied summary", () => {
+    const excerpt = "A reader summary. ".repeat(20);
+    expect(getPostExcerpt(excerpt).length).toBeLessThanOrEqual(141);
+    expect(excerpt.length).toBeGreaterThan(140);
+  });
+});
 
 describe("slugifyHeading", () => {
   it("lowercases and hyphenates non-alphanumeric characters", () => {

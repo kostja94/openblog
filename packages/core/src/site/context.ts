@@ -1,5 +1,5 @@
 import type { OpenBlogConfig, ResolvedFeatures } from "../config/types";
-import { resolveFeatures } from "../config/types";
+import { DEFAULT_SITE_URL, resolveChromeBrand, resolveFeatures } from "../config/types";
 
 export type DeployMode = "subdirectory" | "subdomain" | "standalone";
 
@@ -7,6 +7,7 @@ export interface SiteRuntime {
   site: OpenBlogConfig["site"];
   deployMode: DeployMode;
   siteUrl: string;
+  homeUrl: string;
   blogBasePath: string;
   features: ResolvedFeatures;
 }
@@ -23,7 +24,7 @@ export function resolveSiteRuntime(config: OpenBlogConfig): SiteRuntime {
     config.site.deployMode ?? process.env.DEPLOY_MODE ?? "standalone",
   );
 
-  const siteUrl = (config.site.url ?? process.env.SITE_URL ?? "https://openblog.ai").replace(
+  const siteUrl = (config.site.url ?? process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(
     /\/$/,
     "",
   );
@@ -46,6 +47,7 @@ export function resolveSiteRuntime(config: OpenBlogConfig): SiteRuntime {
     site: config.site,
     deployMode,
     siteUrl,
+    homeUrl: resolveChromeBrand(config).homeUrl || "/",
     blogBasePath,
     features: resolveFeatures(config),
   };
@@ -56,7 +58,6 @@ export interface SiteHelpers {
   blogPath: (...segments: string[]) => string;
   postPath: (slug: string) => string;
   categoryPath: (slug: string) => string;
-  tagPath: (slug: string) => string;
   authorPath: (slug: string) => string;
   absoluteUrl: (path: string) => string;
   blogIndexUrl: () => string;
@@ -85,8 +86,6 @@ export function createSiteHelpers(runtime: SiteRuntime): SiteHelpers {
 
   const categoryPath = (slug: string): string => blogPath("category", slug);
 
-  const tagPath = (slug: string): string => blogPath("tag", slug);
-
   const authorPath = (slug: string): string => blogPath("author", slug);
 
   const absoluteUrl = (path: string): string => {
@@ -105,7 +104,6 @@ export function createSiteHelpers(runtime: SiteRuntime): SiteHelpers {
     blogPath,
     postPath,
     categoryPath,
-    tagPath,
     authorPath,
     absoluteUrl,
     blogIndexUrl,

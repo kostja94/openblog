@@ -14,6 +14,7 @@ import {
 } from "../tokens";
 import { FeaturedPost } from "./featured-post";
 import { PostCard } from "./post-card";
+import { Pagination } from "./pagination";
 
 export function BlogIndex({ data }: { data: BlogIndexData }) {
   const { config, features } = useOpenBlog();
@@ -37,13 +38,15 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 
       <section>
         <h2 className={`text-2xl font-semibold tracking-tight ${obText}`}>
-          Latest articles
+          All articles
         </h2>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {data.latest.map((post) => (
             <PostCard key={post.slug} post={post} />
           ))}
         </div>
+        {!data.latest.length ? <p className={`mt-6 ${obMuted}`}>No articles published yet.</p> : null}
+        {data.pagination ? <Pagination pagination={data.pagination} basePath={site.blogPath()} /> : null}
       </section>
 
       {features.categories && data.categories.length > 0 ? (

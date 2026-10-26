@@ -2,41 +2,43 @@
 
 import Link from "next/link";
 
-import { authorToSlug, formatPostDate } from "@openblog/core";
+import { formatPostDate, ARTICLE_TYPE_LABELS, type AuthorProfile, type PostMeta } from "@openblog/core";
 
 import { useOpenBlog, useSiteHelpers } from "../provider";
 import { obHoverText, obMuted } from "../tokens";
 
 export function PostMetaRow({
-  author,
+  authors,
   date,
   updated,
   readingMinutes,
   showAuthor = true,
+  articleType,
 }: {
-  author?: string;
+  authors: AuthorProfile[];
   date: string;
   updated?: string;
   readingMinutes: number;
   showAuthor?: boolean;
+  articleType?: PostMeta["articleType"];
 }) {
   const { features } = useOpenBlog();
   const site = useSiteHelpers();
 
   return (
     <div className={`mt-4 flex flex-wrap items-center gap-3 text-sm ${obMuted}`}>
-      {showAuthor && author ? (
+      {articleType ? <span>{ARTICLE_TYPE_LABELS[articleType]}</span> : null}
+      {showAuthor && features.authors && authors.length > 0 ? (
         <>
-          {features.authors ? (
+          {authors.map((author) => (
             <Link
-              href={site.authorPath(authorToSlug(author))}
+              key={author.id}
+              href={site.authorPath(author.slug)}
               className={obHoverText}
             >
-              {author}
+              {author.name}
             </Link>
-          ) : (
-            <span>{author}</span>
-          )}
+          ))}
           <span aria-hidden="true">·</span>
         </>
       ) : null}

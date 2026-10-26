@@ -33,6 +33,8 @@ If they have a site URL → proceed below. If greenfield only → hand off to `s
 | **Blog Chrome** | `packages/components` + config | Toggle via `components.optional` |
 | **Brand assets** | `public/brand/` or CDN in config | **Yes** |
 
+Reuse components from the product site first. If a required navbar, footer, breadcrumb, article layout, or other named component does not exist, use [Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder) for construction guidance, then implement it in the target repository. Do not copy Bricks guidance into OpenBlog.
+
 ## Choose integration pattern
 
 | Pattern | URL example | Doc |

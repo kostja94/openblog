@@ -1,8 +1,7 @@
 "use client";
 
-import type { PostMeta } from "@openblog/core";
+import type { PostMeta, ArchivePagination, CategoryProfile } from "@openblog/core";
 
-import { useSiteHelpers } from "../provider";
 import { TaxonomyArchive } from "./taxonomy-archive";
 
 export function CategoryArchive({
@@ -10,22 +9,24 @@ export function CategoryArchive({
   categorySlug,
   posts,
   description,
+  pagination,
+  ancestors,
 }: {
   categoryName: string;
   categorySlug: string;
   posts: PostMeta[];
-  description?: string;
+  description: string;
+  pagination?: ArchivePagination;
+  ancestors?: CategoryProfile[];
 }) {
-  const site = useSiteHelpers();
-
   return (
     <TaxonomyArchive
       name={categoryName}
       slug={categorySlug}
       posts={posts}
       description={description}
-      defaultDescription={`${posts.length} article${posts.length === 1 ? "" : "s"} in this category.`}
-      resolvePath={site.categoryPath}
+      pagination={pagination}
+      ancestors={ancestors}
     />
   );
 }

@@ -36,6 +36,10 @@ Works with Cursor, Claude Code, Codex, Windsurf, and [70+ agents](https://github
 
 OpenBlog covers **blog module SEO primitives**. Site-wide SEO, GEO, and keyword strategy: **[marketing-skills](https://github.com/kostja94/marketing-skills)**.
 
+## Pair with Bricks
+
+OpenBlog provides the runnable blog components. For the reusable responsibility, states, variants, and construction guidance of a named interface component, use **[Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder)**. Reuse target-project components before creating new ones.
+
 ## Spec
 
 Skills follow the [Agent Skills specification](https://agentskills.io/specification): `skill-name/SKILL.md` with YAML `name` + `description` frontmatter. Discovered from repo `skills/` by `npx skills add`.

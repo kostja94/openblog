@@ -1,10 +1,14 @@
 import fs from "fs";
 import path from "path";
 
-import matter from "gray-matter";
+import { parseMarkdownFrontmatter } from "./frontmatter";
+import { loadAuthorDirectory, resolvePostAuthors } from "./authors";
+import { loadCategoryDirectory, resolvePostCategory } from "./categories";
 import {
   type ResolvedFeatures,
   validatePostFrontmatter,
+  validateArticleContent,
+  stripDuplicateH1,
 } from "@openblog/core";
 
 const ALL_FEATURES_ENABLED: ResolvedFeatures = {
@@ -39,7 +43,14 @@ export function validateLocalMdContentDir(
   for (const file of files) {
     const filePath = path.join(contentDir, file);
     const raw = fs.readFileSync(filePath, "utf8");
-    const { data } = matter(raw);
+    let data: unknown;
+    let content: string;
+    try {
+      ({ data, content } = parseMarkdownFrontmatter(raw));
+    } catch (error) {
+      errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`);
+      continue;
+    }
     const slugFromFile = path.basename(file, ".md");
 
     const result = validatePostFrontmatter(data, features);
@@ -53,6 +64,15 @@ export function validateLocalMdContentDir(
         `✗ ${file}: slug "${result.data.slug}" does not match filename "${slugFromFile}"`,
       );
       continue;
+    }
+    for (const error of validateArticleContent(stripDuplicateH1(content!, result.data.title), !result.data.draft)) errors.push(`✗ ${file}: ${error}`);
+    if (features.authors) {
+      try { resolvePostAuthors(result.data.authors!, loadAuthorDirectory(contentDir)); }
+      catch (error) { errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`); }
+    }
+    if (features.categories) {
+      try { const directory = loadCategoryDirectory(contentDir); result.data.categories!.forEach((id) => resolvePostCategory(id, directory)); }
+      catch (error) { errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`); }
     }
   }
 

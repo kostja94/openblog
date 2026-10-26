@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ArticleLayout, JsonLd } from "@openblog/components";
-import { resolveFeatures, resolveOptionalComponents, resolvePostImageUrl } from "@openblog/core";
+import { buildFaqJsonLd, resolveFeatures, resolveOptionalComponents, getPostSocialImage } from "@openblog/core";
 
-import { absoluteUrl, postPath } from "@/config/site";
-import { config } from "@/lib/openblog-config";
+import { absoluteUrl, authorPath, postPath } from "@/config/site";
+import { config, siteHelpers } from "@/lib/openblog-config";
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
   getArticleBreadcrumbItems,
 } from "@/lib/schema";
-import { getAdjacentPosts, getPostBySlug, getRelatedPosts } from "@/lib/posts";
+import { getAdjacentPosts, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/posts";
 
 const features = resolveFeatures(config);
 
@@ -35,7 +35,7 @@ export async function generateMetadata({
   }
 
   const canonical = absoluteUrl(postPath(post.slug));
-  const ogImage = resolvePostImageUrl(post.coverImage, absoluteUrl);
+  const ogImage = getPostSocialImage(post, siteHelpers);
 
   return {
     title: post.title,
@@ -48,14 +48,14 @@ export async function generateMetadata({
       type: "article",
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
-      ...(features.authors && post.author ? { authors: [post.author] } : {}),
-      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
+      ...(features.authors && post.authors.length ? { authors: post.authors.map((author) => absoluteUrl(authorPath(author.slug))) } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
     twitter: {
       card: ogImage ? "summary_large_image" : "summary",
       title: post.title,
       description: post.description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      ...(ogImage ? { images: [ogImage.url] } : {}),
     },
   };
 }
@@ -71,12 +71,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   const pageUrl = absoluteUrl(postPath(post.slug));
   const optional = resolveOptionalComponents(config);
   const relatedPosts = optional.relatedPosts ? getRelatedPosts(post) : [];
+  const latestPosts = optional.latestPosts ? getAllPosts().filter((item) => item.slug !== slug).slice(0, 3) : [];
   const adjacentPosts = optional.prevNext ? getAdjacentPosts(slug) : { prev: null, next: null };
+  const faqSchema = buildFaqJsonLd(post, siteHelpers);
   const breadcrumbs = getArticleBreadcrumbItems(
     post.title,
     post.slug,
-    post.category,
-    post.categorySlug,
   );
 
   return (
@@ -85,12 +85,14 @@ export default async function BlogPostPage({ params }: PageProps) {
         data={[
           buildBlogPostingJsonLd(post),
           buildBreadcrumbJsonLd(breadcrumbs),
+          ...(faqSchema ? [faqSchema] : []),
         ]}
       />
       <ArticleLayout
         post={post}
         pageUrl={pageUrl}
         relatedPosts={relatedPosts}
+        latestPosts={latestPosts}
         adjacentPosts={adjacentPosts}
       />
     </>

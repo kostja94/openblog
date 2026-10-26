@@ -2,14 +2,15 @@
 title: "How I Built OpenBlog — An Open Source Blog Module for Product Sites"
 description: "The story behind OpenBlog: why we wanted a Git-native blog module for product sites, how Skills and a Next.js template became one open repo, and what clean URLs and three deploy modes mean for your brand."
 slug: "how-i-built-openblog-open-source-blog-module"
+dek: "Why a product blog deserves its own focused publishing system—and how Markdown, Git, and coding agents became OpenBlog."
+excerpt: "The decisions behind OpenBlog: a Git-native blog module that brings content, branding, and publishing into the product team's existing workflow."
 date: "2026-08-29"
 updated: "2026-08-29"
-author: "Open Blog Team"
-category: "Announcements"
+authors: ["openblog-team"]
+categories: ["announcements"]
 tags: ["open-source", "blog-cms", "agent-first", "nextjs", "content-as-code"]
 draft: false
 cover: "/images/openblog-cover.svg"
-tldr: "OpenBlog ships Skills plus a Next.js template so product teams can publish a branded blog module from Git—clean URLs, three deploy modes, and an agent contract that keeps Markdown edits safe."
 ---
 
 # How I Built OpenBlog — An Open Source Blog Module for Product Sites

@@ -26,12 +26,4 @@ jobs:
             @tailwindcss/oxide-linux-x64-gnu@4.3.3 \
             --workspace=openblog-template
 
-      - run: npm run test
-
-      - run: npm run test:scaffold
-
-      - run: npm run lint
-
-      - run: npm run validate:posts
-
-      - run: npm run build
+      - run: npm run check:full

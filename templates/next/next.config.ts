@@ -1,13 +1,15 @@
 import type { NextConfig } from "next";
-import { resolveFeatures } from "@openblog/core";
+import { resolveSiteRuntime } from "@openblog/core";
 
 import config from "../../openblog.config";
 
-const features = resolveFeatures(config);
+const runtime = resolveSiteRuntime(config);
 
 const nextConfig: NextConfig = {
   env: {
-    FEATURES_RSS: features.rss ? "true" : "false",
+    FEATURES_RSS: runtime.features.rss ? "true" : "false",
+    OPENBLOG_DEPLOY_MODE: runtime.deployMode,
+    OPENBLOG_BLOG_BASE_PATH: runtime.blogBasePath,
   },
   trailingSlash: false,
   assetPrefix: process.env.ASSET_PREFIX || undefined,

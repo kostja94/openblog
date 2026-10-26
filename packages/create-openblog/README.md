@@ -5,11 +5,11 @@ Scaffold a new [OpenBlog](https://github.com/kostja94/openblog) site from the of
 ## Usage
 
 ```bash
-# From npm (when published)
-npx create-openblog my-blog
-
-# From the OpenBlog monorepo
+# From the OpenBlog monorepo (clone github.com/kostja94/openblog first)
 npm run create-openblog -- my-blog
+
+# From packages/create-openblog (maintainers)
+npm run create --workspace=create-openblog -- my-blog
 ```
 
 ## Options
@@ -26,7 +26,7 @@ npm run create-openblog -- my-blog
 - Local `@openblog/*` packages under `packages/` (core, content, components, themes)
 - Generated `openblog.config.ts` with site name, theme preset, and `features` block
 - Sample post at `content/blog/hello-world.md`
-- Optional `FEATURES.md` reference
+- Local `AGENTS.md` content contract (derived from the maintained root contract, with Next.js instructions preserved) and `FEATURES.md` reference
 
 ## Template resolution
 
@@ -43,7 +43,7 @@ Before `npm publish`, `prepublishOnly` runs `scripts/bundle-scaffold.ts`, which 
 
 - `templates/next` (excluding `node_modules`, `.next`)
 - `packages/*` except `create-openblog`
-- `FEATURES.md` when present
+- Root `AGENTS.md` and `docs/features.md` sources used to generate the standalone instructions
 
 The generated `scaffold/` directory is gitignored locally; it is included in the published tarball via the `files` field in `package.json`.
 

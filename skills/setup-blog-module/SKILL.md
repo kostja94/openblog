@@ -26,8 +26,8 @@ Only use this skill after they choose greenfield / try-first.
 ### 1. Scaffold
 
 ```bash
-npx create-openblog my-blog
-# or from monorepo root:
+git clone https://github.com/kostja94/openblog.git
+cd openblog
 npm run create-openblog -- my-blog
 ```
 
@@ -42,6 +42,8 @@ At repo root, set:
 - `theme` — preset id or custom; run `theme:sync` after changes
 - `features` — toggle categories, tags, authors, RSS (see `docs/features.md` in monorepo, or `FEATURES.md` in scaffolded projects)
 - `components.optional` — Blog Chrome toggles (TOC, share bar, etc.)
+
+The flags select existing OpenBlog UI. If the user needs a new or substantially redesigned named component, use [Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder) and implement the result in the target project rather than adding component guidance to this skill.
 
 ### 3. Deploy environment
 

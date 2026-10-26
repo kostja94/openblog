@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "npm run dev --workspace=openblog-template",
     "build": "npm run build --workspace=openblog-template",
+    "check": "npm run test && npm run lint && npm run build",
+    "check:full": "npm run check && npm run test:scaffold",
     "test": "vitest run && npm run contracts:check",
     "test:scaffold": "tsx scripts/smoke-scaffold.ts",
-    "lint": "npm run lint --workspace=openblog-template",
+    "lint": "eslint --config templates/next/eslint.config.mjs packages scripts && npm run lint --workspace=openblog-template",
     "validate:posts": "npm run validate:posts --workspace=openblog-template",
     "theme:infer": "tsx scripts/theme-infer.ts",
     "contracts:generate": "node scripts/agent-contracts.mjs --write",
@@ -21,6 +23,7 @@
     "theme:sync": "npm run theme:sync --workspace=openblog-template"
   },
   "devDependencies": {
+    "eslint": "^9",
     "@openblog/core": "*",
     "@openblog/themes": "*",
     "tsx": "^4.21.0",

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 
-import { formatPostDate, type PostMeta } from "@openblog/core";
+import { ARTICLE_TYPE_LABELS, formatPostDate, type PostMeta } from "@openblog/core";
 
 import { useOpenBlog, useSiteHelpers } from "../provider";
+import { FeaturedImage } from "./featured-image";
 import {
   obHoverText,
   obMuted,
@@ -18,31 +19,26 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
   const site = useSiteHelpers();
 
   return (
-    <section className="ob-featured p-8 sm:p-10">
+    <section className={`ob-featured min-w-0 p-8 [overflow-wrap:anywhere] sm:p-10 ${post.coverImage ? "grid items-center gap-8 lg:grid-cols-2" : ""}`}>
+      {post.coverImage ? <Link href={site.postPath(post.slug)} aria-label={`Read ${post.title}`} className="block">
+        <FeaturedImage src={post.coverImage} alt="" priority className="mt-0" />
+      </Link> : null}
+      <div className="min-w-0">
       <p className={`text-sm font-medium uppercase tracking-[0.2em] ${obMuted}`}>
         Featured
       </p>
       <div className={`mt-4 flex flex-wrap items-center gap-2 text-sm ${obMuted}`}>
-        {features.categories && post.category && post.categorySlug ? (
-          <>
-            <Link
-              href={site.categoryPath(post.categorySlug)}
-              className={`font-medium ${obText} ${obHoverText}`}
-            >
-              {post.category}
-            </Link>
-            <span>·</span>
-          </>
-        ) : null}
+        {features.categories ? post.categories.map((category) => <Link key={category.id} href={site.categoryPath(category.slug)} className={`font-medium ${obText} ${obHoverText}`}>{category.name}</Link>) : null}
+        {post.articleType ? <span>{ARTICLE_TYPE_LABELS[post.articleType]}</span> : null}
         <time dateTime={post.date}>{formatPostDate(post.date)}</time>
       </div>
-      <h1 className={`mt-4 max-w-3xl text-3xl font-semibold tracking-tight ${obText} sm:text-4xl`}>
+      <h2 className={`mt-4 max-w-3xl text-3xl font-semibold tracking-tight ${obText} sm:text-4xl`}>
         <Link href={site.postPath(post.slug)} className="hover:underline">
           {post.title}
         </Link>
-      </h1>
+      </h2>
       <p className={`mt-4 max-w-2xl text-lg leading-8 ${obMuted}`}>
-        {post.description}
+        {post.excerpt}
       </p>
       <div className="mt-6">
         <Link
@@ -51,6 +47,7 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
         >
           Read article
         </Link>
+      </div>
       </div>
     </section>
   );

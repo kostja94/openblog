@@ -1,96 +1,53 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-
-import { CategoryArchive, JsonLd } from "@openblog/components";
-import { resolveFeatures, tagToSlug } from "@openblog/core";
-
+import { AuthorBox, BlogShell, Breadcrumbs, JsonLd, PostCard } from "@openblog/components";
+import { buildAuthorProfileJsonLd, resolveFeatures } from "@openblog/core";
 import { absoluteUrl, authorPath } from "@/config/site";
 import { buildBreadcrumbJsonLd } from "@/lib/schema";
-import { getAllPosts, getPostsByAuthor } from "@/lib/posts";
+import { getPublishedAuthors, getPostsByAuthor } from "@/lib/posts";
 import { config, siteHelpers } from "@/lib/openblog-config";
 
 const features = resolveFeatures(config);
-
-type PageProps = {
-  params: Promise<{ slug: string }>;
-};
-
-function resolveAuthorName(
-  posts: ReturnType<typeof getPostsByAuthor>,
-  authorSlug: string,
-): string {
-  return posts.find((post) => post.author && tagToSlug(post.author) === authorSlug)?.author ?? authorSlug;
-}
+type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  if (!features.authors) {
-    return [];
-  }
-
-  const posts = getAllPosts();
-  const slugs = new Set(
-    posts
-      .map((post) => (post.author ? tagToSlug(post.author) : undefined))
-      .filter((slug): slug is string => Boolean(slug)),
-  );
-
-  return [...slugs].map((slug) => ({ slug }));
+  return features.authors ? getPublishedAuthors().map(({ slug }) => ({ slug })) : [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  if (!features.authors) {
-    return {};
-  }
-
+  if (!features.authors) return {};
   const { slug } = await params;
-  const posts = getPostsByAuthor(slug);
-
-  if (!posts.length) {
-    return {};
-  }
-
-  const authorName = resolveAuthorName(posts, slug);
+  const author = getPublishedAuthors().find((profile) => profile.slug === slug);
+  if (!author) return {};
   const canonical = absoluteUrl(authorPath(slug));
-
   return {
-    title: `${authorName} | Blog`,
-    description: `Articles by ${authorName} on Open Blog.`,
+    title: author.name,
+    description: author.bio ?? `Published articles by ${author.name} on ${config.site.name}.`,
     alternates: { canonical },
-    openGraph: {
-      title: `${authorName} | Blog`,
-      url: canonical,
-      type: "website",
-    },
+    openGraph: { title: author.name, url: canonical, type: author.type === "Person" ? "profile" : "website" },
   };
 }
 
 export default async function AuthorPage({ params }: PageProps) {
-  if (!features.authors) {
-    notFound();
-  }
-
+  if (!features.authors) notFound();
   const { slug } = await params;
+  const author = getPublishedAuthors().find((profile) => profile.slug === slug);
+  if (!author) notFound();
   const posts = getPostsByAuthor(slug);
-
-  if (!posts.length) {
-    notFound();
-  }
-
-  const authorName = resolveAuthorName(posts, slug);
   const breadcrumbs = [
+    { name: "Home", path: siteHelpers.runtime.homeUrl },
     { name: "Blog", path: siteHelpers.blogPath() },
-    { name: authorName, path: siteHelpers.authorPath(slug) },
+    { name: author.name, path: siteHelpers.authorPath(slug) },
   ];
-
-  return (
-    <>
-      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
-      <CategoryArchive
-        categoryName={authorName}
-        categorySlug={slug}
-        posts={posts}
-        description={`${posts.length} article${posts.length === 1 ? "" : "s"} by ${authorName}.`}
-      />
-    </>
-  );
+  return <>
+    <JsonLd data={[buildAuthorProfileJsonLd(author, siteHelpers), buildBreadcrumbJsonLd(breadcrumbs)]} />
+    <BlogShell className="py-10 lg:py-14">
+      <Breadcrumbs items={breadcrumbs.map(({ name, path }) => ({ name, href: path }))} />
+      <AuthorBox author={author} variant="profile" />
+      <section aria-labelledby="author-articles" className="mt-12">
+        <h2 id="author-articles" className="text-2xl font-semibold tracking-tight">Articles by {author.name}</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">{posts.map((post) => <PostCard key={post.slug} post={post} />)}</div>
+      </section>
+    </BlogShell>
+  </>;
 }

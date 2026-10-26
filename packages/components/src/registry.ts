@@ -11,7 +11,7 @@ import { AuthorBox } from "./optional/author-box";
 import { PrevNext } from "./optional/prev-next";
 import { ShareBar, ShareButtons } from "./optional/share-bar";
 import { TagsList } from "./optional/tags-list";
-import { TldrBlock, AiSummary } from "./optional/tldr-block";
+import { TldrBlock } from "./optional/tldr-block";
 import { Toc } from "./optional/toc";
 import { XEmbed } from "./optional/x-embed";
 import { ArticleLayout } from "./required/article-layout";
@@ -19,9 +19,9 @@ import { BlogIndex } from "./required/blog-index";
 import { BlogShell } from "./required/blog-shell";
 import { Breadcrumbs } from "./required/breadcrumbs";
 import { CategoryArchive } from "./required/category-archive";
-import { TagArchive } from "./required/tag-archive";
 import { CategoryBadge } from "./required/category-badge";
 import { FeaturedImage } from "./required/featured-image";
+import { FaqSection } from "./required/faq-section";
 import { FeaturedPost } from "./required/featured-post";
 import { JsonLd } from "./required/json-ld";
 import { MarkdownContent } from "./required/markdown-content";
@@ -47,10 +47,10 @@ export const REQUIRED_COMPONENT_REGISTRY: Record<
 export interface ComponentRegistry {
   BlogIndex: typeof BlogIndex;
   ArticleLayout: typeof ArticleLayout;
+  FaqSection: typeof FaqSection;
   PostCard: typeof PostCard;
   FeaturedPost: typeof FeaturedPost;
   CategoryArchive: typeof CategoryArchive;
-  TagArchive: typeof TagArchive;
   MarkdownContent: typeof MarkdownContent | null;
   BlogShell: typeof BlogShell;
   JsonLd: typeof JsonLd;
@@ -76,10 +76,10 @@ export function resolveComponentRegistry(config: OpenBlogConfig): ComponentRegis
   return {
     BlogIndex,
     ArticleLayout,
+    FaqSection,
     PostCard,
     FeaturedPost,
     CategoryArchive,
-    TagArchive,
     MarkdownContent: required.markdown ? MarkdownContent : null,
     BlogShell,
     JsonLd,
@@ -107,9 +107,9 @@ export {
   BlogShell,
   Breadcrumbs,
   CategoryArchive,
-  TagArchive,
   CategoryBadge,
   FeaturedImage,
+  FaqSection,
   FeaturedPost,
   JsonLd,
   MarkdownContent,
@@ -119,7 +119,6 @@ export {
   PostTitle,
   Toc,
   TldrBlock,
-  AiSummary,
   ShareBar,
   ShareButtons,
   TagsList,

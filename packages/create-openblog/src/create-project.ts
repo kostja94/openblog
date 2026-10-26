@@ -8,6 +8,7 @@ import { generateHelloWorldPost } from "./hello-world-post.js";
 import { patchStandalonePaths } from "./patch-standalone.js";
 import type { CreateOptions } from "./parse-args.js";
 import { resolveOpenBlogRepoRoot } from "./resolve-repo-root.js";
+import { writeStandaloneDocs } from "./standalone-docs.js";
 
 const VALID_PRESETS = new Set([
   "openai-monochrome",
@@ -47,19 +48,13 @@ export function createProject(options: CreateOptions): CreateProjectResult {
 
   console.log(`Creating OpenBlog project in ${targetDir}...`);
 
-  copyDir(templateDir, targetDir);
+  copyDir(templateDir, targetDir, { excludeSuffixes: [".test.ts"] });
   copyDir(packagesDir, path.join(targetDir, "packages"), {
     excludeDirs: new Set(["node_modules", ".next", "create-openblog"]),
     excludeSuffixes: [".test.ts"],
   });
 
-  const featuresSource = path.join(repoRoot, "docs/features.md");
-  const agentsDoc = "https://github.com/kostja94/openblog/blob/main/AGENTS.md";
-  if (fs.existsSync(featuresSource)) {
-    let featuresContent = fs.readFileSync(featuresSource, "utf8");
-    featuresContent = featuresContent.replaceAll("../AGENTS.md", agentsDoc);
-    fs.writeFileSync(path.join(targetDir, "FEATURES.md"), featuresContent);
-  }
+  writeStandaloneDocs(repoRoot, targetDir);
 
   const siteName = formatSiteName(options.dir);
   fs.writeFileSync(
@@ -76,6 +71,26 @@ export function createProject(options: CreateOptions): CreateProjectResult {
     }
   }
   fs.writeFileSync(path.join(blogDir, "hello-world.md"), generateHelloWorldPost(siteName), "utf8");
+
+  const authorsDir = path.join(targetDir, "content/authors");
+  fs.mkdirSync(authorsDir, { recursive: true });
+  for (const file of fs.readdirSync(authorsDir).filter((name) => name.endsWith(".json"))) {
+    fs.unlinkSync(path.join(authorsDir, file));
+  }
+  fs.writeFileSync(path.join(authorsDir, "site.json"), JSON.stringify({
+    id: "site", slug: "editorial-team", name: siteName, type: "Organization",
+  }, null, 2) + "\n", "utf8");
+
+  const categoriesDir = path.join(targetDir, "content/categories");
+  fs.mkdirSync(categoriesDir, { recursive: true });
+  for (const file of fs.readdirSync(categoriesDir).filter((name) => name.endsWith(".json"))) {
+    fs.unlinkSync(path.join(categoriesDir, file));
+  }
+  fs.writeFileSync(path.join(categoriesDir, "getting-started.json"), JSON.stringify({
+    id: "getting-started", slug: "getting-started", name: "Getting started",
+    intro: `Guides to getting started with ${siteName}.`,
+    description: `Explore getting-started articles from ${siteName}. Find practical guidance and take your next step.`,
+  }, null, 2) + "\n", "utf8");
 
   patchStandalonePaths(targetDir);
   updatePackageJson(targetDir, options.dir);

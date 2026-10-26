@@ -10,9 +10,9 @@ export {
   BlogShell,
   Breadcrumbs,
   CategoryArchive,
-  TagArchive,
   CategoryBadge,
   FeaturedImage,
+  FaqSection,
   FeaturedPost,
   JsonLd,
   MarkdownContent,
@@ -22,7 +22,6 @@ export {
   PostTitle,
   Toc,
   TldrBlock,
-  AiSummary,
   ShareBar,
   ShareButtons,
   TagsList,
@@ -31,3 +30,4 @@ export {
   XEmbed,
 } from "./registry";
 export type { ComponentRegistry } from "./registry";
+export { Pagination } from "./required/pagination";

@@ -19,6 +19,8 @@ Most teams **do not** build a blog from zero — they mount OpenBlog on a produc
 
 OpenBlog **does not** ship your marketing site. It ships a **blog module** that should look like it belongs on your domain.
 
+Reuse the host site's existing components first. If integration requires constructing a new navbar, footer, breadcrumb, article layout, or other named interface component, use [Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder) for the component contract, then implement it in the host project or OpenBlog override. OpenBlog's current contract-to-code links are generated in [docs/component-model.md](./docs/component-model.md).
+
 **SEO scope:** OpenBlog covers **blog module SEO** — sitemap, RSS, robots for blog paths, and JSON-LD. Site-level items like `llms.txt`, marketing pages, and product homepage SEO belong to the **host site**, not OpenBlog.
 
 ---
@@ -159,5 +161,6 @@ Only **Site Chrome** (header/footer/logo) is expected to differ per product.
 - [README.md](./README.md) — quick start
 - [docs/features.md](./docs/features.md) — optional categories, tags, authors, RSS
 - [docs/theming.md](./docs/theming.md) — theme presets and inference
+- [docs/component-model.md](./docs/component-model.md) — OpenBlog implementations linked to Pagina and Bricks contracts
 - [AGENTS.md](./AGENTS.md) — agent content contract
 - [integrations/README.md](./integrations/README.md) — integration artifacts index

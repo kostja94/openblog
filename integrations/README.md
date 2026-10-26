@@ -49,6 +49,8 @@ Markdown in Git         ←── templates/next/content/blog/
 
 Navbar/Footer **components** cannot be reliably imported from arbitrary URLs — override or monorepo share instead.
 
+Reuse components from the host project first. When a missing component must be constructed, use [Bricks `component-builder`](https://github.com/kostja94/bricks/tree/main/skills/component-builder); see OpenBlog's generated [component implementation map](../docs/component-model.md) for existing equivalents.
+
 ## Theme inference output
 
 `npm run theme:infer -- --url https://yourproduct.com/blog` writes:
