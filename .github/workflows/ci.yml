@@ -29,11 +29,18 @@ jobs:
           cache: npm
       - run: npm ci --include=optional
       - id: verify
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          npm_config_prefer_offline: 'true'
+          npm_config_audit: 'false'
         run: npm run check:full
       - run: npm run example:sqlite
       - id: receipt
         name: Verify both packages and record candidate
         env:
+          STAGED_FILES: ${{ steps.verify.outputs.staged_files }}
+          WORKSPACE_FILES: ${{ steps.verify.outputs.workspace_files }}
           STAGED: ${{ steps.verify.outputs.staged }}
           WORKSPACE: ${{ steps.verify.outputs.workspace }}
         shell: bash
@@ -41,15 +48,16 @@ jobs:
           set -eu
           git diff --exit-code -- package-lock.json
           test -n "$WORKSPACE" && test "$STAGED" = "$WORKSPACE" || exit 1
+          test -n "$WORKSPACE_FILES" && test "$STAGED_FILES" = "$WORKSPACE_FILES" || exit 1
           version=$(node -p "require('./package.json').version")
-          echo "$RUNNER_OS=$WORKSPACE" >> "$GITHUB_OUTPUT"
-          echo "$RUNNER_OS / $GITHUB_SHA / create-openblog-$version.tgz / $WORKSPACE" >> "$GITHUB_STEP_SUMMARY"
+          echo "$RUNNER_OS=$WORKSPACE_FILES" >> "$GITHUB_OUTPUT"
+          echo "$RUNNER_OS / $GITHUB_SHA / create-openblog-$version.tgz / $WORKSPACE / files $WORKSPACE_FILES" >> "$GITHUB_STEP_SUMMARY"
 
   compare-packages:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - name: Require identical Linux and Windows tarballs
+      - name: Require identical installed paths and content on Linux and Windows
         env:
           LINUX: ${{ needs.build-and-test.outputs.linux }}
           WINDOWS: ${{ needs.build-and-test.outputs.windows }}

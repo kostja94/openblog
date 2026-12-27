@@ -139,7 +139,7 @@ async function checkHttp(targetDir: string, subdomain: boolean, disabled = false
 }
 
 async function main(): Promise<void> {
-  const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), "openblog-scaffold-smoke-"));
+  const parentDir = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "openblog-scaffold-smoke-"));
   const repo = process.cwd();
   const consumer = path.join(parentDir, "consumer");
   const targetDir = path.join(parentDir, "中文 路径", "smoke-blog");

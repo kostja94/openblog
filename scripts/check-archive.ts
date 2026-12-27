@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { cliModules, files } from "../packages/create-openblog/src/scaffold-files";
 import fs from "node:fs";
@@ -16,12 +17,22 @@ export function checkArchive(consumer: string, archive: string, kind: "staged" |
     .filter(file => !fs.lstatSync(path.join(installed, file)).isDirectory())
     .map(file => file.split(path.sep).join("/"));
   assert.deepEqual(actual.sort(), expected.sort(), "Unexpected CLI package contents");
-  const integrity = "sha512-" + createHash("sha512").update(fs.readFileSync(archive)).digest("base64");
+  const bytes = fs.readFileSync(archive);
+  const integrity = "sha512-" + createHash("sha512").update(bytes).digest("base64");
+  console.log("Uncompressed tar SHA-512: " + createHash("sha512").update(gunzipSync(bytes)).digest("hex"));
   const receipt = JSON.parse(fs.readFileSync(path.join(consumer, "package-lock.json"), "utf8"));
   assert.equal(receipt.packages["node_modules/create-openblog"].integrity, integrity);
+  // npm can emit platform-specific tar metadata. Also compare every installed byte.
+  const entries = actual.map(file => {
+    const full = path.join(installed, file);
+    assert(fs.lstatSync(full).isFile(), "Not a regular file: " + file);
+    return [file, createHash("sha512").update(fs.readFileSync(full)).digest("base64")];
+  });
+  const payload = createHash("sha512").update(JSON.stringify(entries)).digest("hex");
+  console.log("Installed file manifest SHA-512: " + payload);
   const ciOutput = process.env.GITHUB_OUTPUT;
   if (process.env.GITHUB_ACTIONS === "true" && ciOutput) {
-    fs.appendFileSync(ciOutput, kind + "=" + integrity + "\n");
+    fs.appendFileSync(ciOutput, kind + "=" + integrity + "\n" + kind + "_files=" + payload + "\n");
   }
   console.log("Verified " + actual.length + " CLI files and archive integrity " + integrity);
 }
