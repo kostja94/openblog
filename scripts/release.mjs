@@ -98,7 +98,7 @@ for (const platform of ["win32-x64-msvc", "linux-x64-gnu"]) {
     ["@tailwindcss/oxide", "@tailwindcss/oxide-" + platform],
     ["lightningcss", "lightningcss-" + platform],
     ["next", "@next/swc-" + platform],
-    ["@biomejs/biome", "@biomejs/cli-" + platform.replace("-gnu", "")],
+    ["@biomejs/biome", "@biomejs/cli-" + platform.split("-").slice(0, 2).join("-")],
     ["sharp", "@img/sharp-" + platform.split("-").slice(0, 2).join("-")],
   ]) {
     const expected = lock.packages["node_modules/" + owner]?.optionalDependencies?.[name];
