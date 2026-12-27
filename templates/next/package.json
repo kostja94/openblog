@@ -15,7 +15,7 @@
     "verify:output": "tsx scripts/verify-output.ts",
     "theme:sync": "tsx scripts/sync-theme.ts",
     "start": "next start",
-    "lint": "eslint && biome lint --only=a11y/useAltText --only=a11y/useValidAriaProps --only=a11y/useValidAriaValues --only=a11y/useAriaPropsForRole --only=a11y/useAriaPropsSupportedByRole --only=correctness/useJsxKeyInIterable --only=suspicious/noDuplicateJsxProps src",
+    "lint": "eslint && biome lint src",
     "validate:posts": "tsx scripts/validate-posts.ts"
   },
   "dependencies": {

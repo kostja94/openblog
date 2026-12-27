@@ -22,6 +22,12 @@ function post(slug: string, content: string, draft = false): Post {
   return { slug, content, draft, title: slug, description: "Search copy", dek: "Intro", excerpt: "Summary", date: "2026-10-26", authors: [], categories: [], tags: [], readingMinutes: 1 };
 }
 describe("published Markdown reference validation", () => {
+  it.each(["api", "blog"])("protects root proxy segments without blocking prefixed %s", slug => {
+    const posts = [post(slug, "")];
+    expect(() => publishedRoutes([{ site: site("subdomain"), posts }])).toThrow("Reserved root route");
+    expect(publishedRoutes([{ site: site(), posts }]).articles.has("/blog/" + slug)).toBe(true);
+    expect(publishedRoutes([{ site: site("subdomain"), posts: [post(slug, "", true)] }]).articles.size).toBe(0);
+  });
   it("checks inline and reference-style images/files without fetching external URLs", async () => {
     const options = fixture(); const inspectImage = vi.fn(async () => undefined);
     const result = await validatePostReferences([post("source", '![Diagram](/diagram.svg?size=2)\n\n![Second][image]\n\n[Manual](/manual.pdf)\n\n![Remote](https://cdn.example.com/not-fetched.png)\n\n[image]: /diagram.svg')], site(), { ...options, inspectImage });

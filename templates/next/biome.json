@@ -1,0 +1,17 @@
+{
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "a11y": {
+        "useAltText": "error",
+        "useValidAriaProps": "error",
+        "useValidAriaValues": "error",
+        "useAriaPropsForRole": "error",
+        "useAriaPropsSupportedByRole": "error"
+      },
+      "correctness": { "useJsxKeyInIterable": "error" },
+      "suspicious": { "noDuplicateJsxProps": "error" }
+    }
+  }
+}

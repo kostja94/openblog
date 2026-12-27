@@ -24,7 +24,7 @@
     "check:full": "npm run release:check && npm run test:editor && npm run test:static && npm run check && npm run test:pack && npm run test:scaffold",
     "test": "vitest run && npm run contracts:check",
     "test:scaffold": "tsx scripts/smoke-scaffold.ts",
-    "lint": "eslint --config templates/next/eslint.config.mjs packages scripts && biome lint --only=a11y/useAltText --only=a11y/useValidAriaProps --only=a11y/useValidAriaValues --only=a11y/useAriaPropsForRole --only=a11y/useAriaPropsSupportedByRole --only=correctness/useJsxKeyInIterable --only=suspicious/noDuplicateJsxProps packages/components/src && npm run lint --workspace=openblog-template",
+    "lint": "eslint --config templates/next/eslint.config.mjs packages scripts && biome lint --config-path=templates/next/biome.json packages/components/src && npm run lint --workspace=openblog-template",
     "validate:posts": "npm run validate:posts --workspace=openblog-template",
     "theme:infer": "tsx scripts/theme-infer.ts",
     "contracts:generate": "node scripts/agent-contracts.mjs --write",

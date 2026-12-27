@@ -89,6 +89,7 @@ export const files = [
   "templates/next/CLAUDE.md",
   "templates/next/README.md",
   "templates/next/docs/DEPLOY-ROUTING.md",
+  "templates/next/biome.json",
   "templates/next/eslint.config.mjs",
   "templates/next/examples/analytics.ts",
   "templates/next/examples/extensions.ts",

@@ -34,6 +34,9 @@ export function publishedRoutes(editions: { site: SiteHelpers; posts: Post[]; se
     for (const group of collections(published)) local.add(site.blogPath(group.path));
     for (const post of published) {
       const route = pathname(site.absoluteUrl(site.postPath(post.slug)));
+      if (route === "/blog" || route === "/api") {
+        throw new Error("Reserved root route " + route + ": choose another slug or use a blog prefix");
+      }
       articles.set(route, post); local.add(route);
       if (post.coverImage?.startsWith("/")) { local.add(`${route}/og.png`); generatedImages.add(`${route}/og.png`); }
     }

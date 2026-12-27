@@ -22,7 +22,7 @@ When the resolved deployment mode is `subdomain`, the proxy rewrites public path
 | `/search.json` | `/blog/search.json` when search is enabled |
 | `/collections/{kind}/{id}` | `/blog/collections/{kind}/{id}` |
 
-Social images, sitemap, enabled search and enabled RSS are handled before the static-extension check. Internal `/blog`, `/_next`, and `/api` segments pass through unchanged; the checks use segment boundaries, so article slugs such as `/blogging` and `/api-design` still work. Other file paths (e.g. `.ico`) pass through unchanged. Disabled RSS is not rewritten. Query strings are preserved.
+Social images, sitemap, enabled search and enabled RSS are handled before the static-extension check. Internal `/blog`, `/_next`, and `/api` segments pass through unchanged; the checks use segment boundaries, so article slugs such as `/blogging` and `/api-design` still work. Other file paths (e.g. `.ico`) pass through unchanged. When publishing at the domain root, reserve the exact slugs `api` and `blog` for these internal paths. Prefixed sites can still use them. Disabled RSS is not rewritten. Query strings are preserved.
 
 The `config.matcher` limits which requests hit this logic (static assets and favicon are excluded).
 
