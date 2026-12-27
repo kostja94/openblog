@@ -12,13 +12,23 @@ The Next.js implementation ships blog list and article pages, taxonomy, RSS, sit
 
 **[Integrate OpenBlog into an existing product site →](./INTEGRATION.md)**
 
-This checkout contains an **unreleased** build. Use the source commands below to test it. See [release notes and verification](./docs/releasing.md) for compatibility, migration and the package boundary.
+Download the [versioned CLI archive and SHA-512 checksum](https://github.com/kostja94/openblog/releases) or use the source commands below. See [release notes and verification](./docs/releasing.md) for compatibility, migration and the package boundary.
 
 ---
 
 ## Quick start
 
 Use npm with Node.js 22.13+ on the 22.x line for the full examples. The supported Node range lives in [package.json](./package.json). Start in a checkout of the revision you want to evaluate. The default branch can differ from a local candidate.
+
+### Create a standalone site from the release archive
+
+Download `create-openblog-0.6.0.tgz` and the matching `.sha512` file from [v0.6.0](https://github.com/kostja94/openblog/releases/tag/v0.6.0). In the download directory, verify the archive with `sha512sum -c create-openblog-0.6.0.tgz.sha512` or compare the SHA-512 using PowerShell's `Get-FileHash -Algorithm SHA512`. Then run:
+
+```bash
+npm exec --package=./create-openblog-0.6.0.tgz -- create-openblog my-blog
+cd my-blog
+npm run dev
+```
 
 ### Add `/blog` to an existing product site
 
@@ -236,7 +246,7 @@ The repository uses Next.js App Router, TypeScript, Markdown with YAML frontmatt
 - [x] Decoupled core, content, component, theme, and frontend layers
 - [x] Configurable deployment modes, chrome, themes, and optional features
 - [x] Agent contracts, content validation, CI, and standalone scaffolding
-- [ ] Publish `create-openblog` to npm for direct `npx create-openblog` usage
+- [x] Package `create-openblog` as a standalone CLI with a verified archive
 - [ ] Explore optional MCP integration without changing Git as the source of truth
 
 ## Contributing

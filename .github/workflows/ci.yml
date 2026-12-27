@@ -53,6 +53,31 @@ jobs:
           echo "$RUNNER_OS=$WORKSPACE_FILES" >> "$GITHUB_OUTPUT"
           echo "$RUNNER_OS / $GITHUB_SHA / create-openblog-$version.tgz / $WORKSPACE / files $WORKSPACE_FILES" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Rebuild and verify the distribution archive
+        if: runner.os == 'Linux' && github.event_name == 'push'
+        env:
+          EXPECTED: ${{ steps.verify.outputs.workspace }}
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/openblog-dist"
+          npm pack --workspace=create-openblog --pack-destination "$RUNNER_TEMP/openblog-dist" --silent
+          version=$(node -p "require('./package.json').version")
+          cd "$RUNNER_TEMP/openblog-dist"
+          archive="create-openblog-$version.tgz"
+          test -f "$archive"
+          test "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = "$EXPECTED"
+          sha512sum "$archive" > "$archive.sha512"
+      - name: Retain verified Linux archive
+        if: runner.os == 'Linux' && github.event_name == 'push'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: create-openblog-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/openblog-dist/create-openblog-*.tgz
+            ${{ runner.temp }}/openblog-dist/create-openblog-*.tgz.sha512
+          if-no-files-found: error
+          retention-days: 14
+
   compare-packages:
     needs: build-and-test
     runs-on: ubuntu-latest

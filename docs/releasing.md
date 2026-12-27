@@ -1,6 +1,6 @@
 ---
 title: OpenBlog release preparation
-description: Unreleased changes, version ownership, installation tests and distribution boundaries.
+description: 0.6.0 changes, version ownership, installation tests and distribution boundaries.
 type: guide
 date: 2026-08-29
 updated: 2026-12-28
@@ -8,7 +8,7 @@ updated: 2026-12-28
 
 # Release preparation
 
-## Unreleased changes
+## 0.6.0 changes
 
 The release target is the version in the [root manifest](../package.json). Repository changes and local archives do not establish npm availability. This revision consolidates the earlier 0.2 application and 0.3 library versions into a single version line.
 
@@ -45,7 +45,7 @@ npm run example:sqlite
 | `test:pack` | A clean staged pack installs offline. The CLI version, private packages, instructions and license are present under a Unicode path. Unlisted files stay out. |
 | `test:scaffold` | The real workspace tarball installs in an isolated consumer. Both packaging tests compare the installed file list with the allowlist and the archive checksum with the consumer lockfile. Its CLI creates a sibling project, installs dependencies, reinstalls from its lockfile and serves standalone, subdomain and reduced-feature builds over loopback. |
 
-`check:full` runs the first six checks. The optional SQLite example uses Node's built-in SQLite API. Allow network access for dependency installation. Push a reviewed `candidate/**` branch to run CI on Windows and Linux. The workflow compares the staged and workspace archives on each runner, records the commit, version and SHA-512 in the job summaries, and compares the sorted installed paths and file digests across platforms. Each platform must produce the same archive twice. The compressed bytes can vary across systems. Use the Ubuntu workspace tarball as the canonical candidate and verify its exact SHA-512 before distribution. Use the exact Node.js and bundled npm versions from the [CI workflow](../.github/workflows/ci.yml) to reproduce an archive. Different npm releases can produce different tarball bytes. No job publishes packages. ESLint 10 runs the Next.js, React Hooks and TypeScript checks. Biome checks JSX and accessibility. Leave `OPENBLOG_SMOKE_PREVIEW` unset for automatic fixture cleanup.
+`check:full` runs the first six checks. The optional SQLite example uses Node's built-in SQLite API. Allow network access for dependency installation. Push a reviewed `candidate/**` branch to run CI on Windows and Linux. The workflow compares the staged and workspace archives on each runner, records the commit, version and SHA-512 in the job summaries, and compares the sorted installed paths and file digests across platforms. Each platform must produce the same archive twice. The compressed bytes can vary across systems. For push runs, CI retains the verified Ubuntu archive and its checksum for 14 days. Download the artifact for the exact commit after all jobs pass. Use that archive for both GitHub and npm and verify its SHA-512 before distribution. Use the exact Node.js and bundled npm versions from the [CI workflow](../.github/workflows/ci.yml) to reproduce an archive. Different npm releases can produce different tarball bytes. No job publishes packages. ESLint 10 runs the Next.js, React Hooks and TypeScript checks. Biome checks JSX and accessibility. Leave `OPENBLOG_SMOKE_PREVIEW` unset for automatic fixture cleanup.
 
 ## Review before distribution
 
