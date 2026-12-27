@@ -38,6 +38,8 @@ describe("createProject", () => {
       expect(generatedPackage.dependencies.next).toBe("16.3.8");
       expect(generatedPackage.dependencies["@next/env"]).toBe("16.3.8");
       expect(generatedPackage.scripts.check).toBe("npm run lint && npm run build");
+      expect(generatedPackage.scripts.lint).toContain("biome lint src packages/components/src");
+      expect(fs.existsSync(path.join(result.targetDir, "biome.json"))).toBe(true);
       expect(generatedPackage.scripts.build).toContain("npm run verify:output");
       expect(fs.existsSync(path.join(result.targetDir, "scripts/verify-output.ts"))).toBe(true);
       expect(generatedPackage.dependencies).not.toHaveProperty("gray-matter");

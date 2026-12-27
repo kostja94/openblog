@@ -104,6 +104,9 @@ function updatePackageJson(targetDir: string, projectName: string): void {
 
   pkg.name = projectName;
   pkg.workspaces = ["packages/*"];
+  // Standalone sites own the shared components that the upstream root lints separately.
+  const scripts = pkg.scripts as Record<string, string>;
+  scripts.lint += " packages/components/src";
 
   fs.writeFileSync(packageJsonPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
 }
