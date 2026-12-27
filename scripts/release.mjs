@@ -75,6 +75,10 @@ for (const [dir, value] of external) {
   }
   assert(/^sha512-[A-Za-z0-9+/]{86}==$/.test(value.integrity) && value.resolved?.startsWith("https://registry.npmjs.org/"), "Unpinned dependency: " + dir);
 }
+// npm 10 requires the shared WASM runtime even on non-WASM hosts.
+if (external.some(([, entry]) => entry.dependencies?.["@emnapi/runtime"] && !entry.inBundle)) {
+  assert(lock.packages["node_modules/@emnapi/runtime"]?.integrity, "Missing optional WASM runtime");
+}
 const template = lock.packages["templates/next"];
 assert.equal(template.devDependencies.eslint, root.devDependencies.eslint);
 assert.equal(template.devDependencies["@next/eslint-plugin-next"], template.dependencies.next);
