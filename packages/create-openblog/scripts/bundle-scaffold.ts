@@ -1,8 +1,10 @@
+import ts from "typescript";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { copyDir } from "../src/copy-dir.js";
+import { cliModules } from "../src/scaffold-files.js";
+import { copyScaffold } from "../src/scaffold.js";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const monorepoRoot = path.resolve(packageRoot, "../..");
@@ -25,22 +27,24 @@ if (fs.existsSync(scaffoldRoot)) {
 
 fs.mkdirSync(scaffoldRoot, { recursive: true });
 
-copyDir(templateSource, path.join(scaffoldRoot, "templates/next"));
+copyScaffold(monorepoRoot, scaffoldRoot);
 
-const scaffoldPackagesDir = path.join(scaffoldRoot, "packages");
-fs.mkdirSync(scaffoldPackagesDir, { recursive: true });
-
-for (const entry of fs.readdirSync(packagesSource, { withFileTypes: true })) {
-  if (!entry.isDirectory() || entry.name === "create-openblog") {
-    continue;
-  }
-
-  copyDir(path.join(packagesSource, entry.name), path.join(scaffoldPackagesDir, entry.name));
-}
+fs.copyFileSync(path.join(monorepoRoot, "LICENSE"), path.join(scaffoldRoot, "LICENSE"));
 
 const featuresSource = path.join(monorepoRoot, "docs/features.md");
 fs.mkdirSync(path.join(scaffoldRoot, "docs"), { recursive: true });
 fs.copyFileSync(featuresSource, path.join(scaffoldRoot, "docs/features.md"));
 fs.copyFileSync(path.join(monorepoRoot, "AGENTS.md"), path.join(scaffoldRoot, "AGENTS.md"));
+
+const cli = path.join(scaffoldRoot, "cli");
+fs.mkdirSync(cli);
+fs.writeFileSync(path.join(cli, "package.json"), JSON.stringify({ type: "module" }));
+for (const name of cliModules) {
+  const source = fs.readFileSync(path.join(packageRoot, "src", name + ".ts"), "utf8");
+  const result = ts.transpileModule(source, { compilerOptions: {
+    newLine: ts.NewLineKind.LineFeed, module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022,
+  } });
+  fs.writeFileSync(path.join(cli, name + ".js"), result.outputText);
+}
 
 console.log(`Bundled scaffold assets to ${scaffoldRoot}`);

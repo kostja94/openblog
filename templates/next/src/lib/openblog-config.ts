@@ -2,14 +2,17 @@ import {
   createSiteHelpers,
   resolveSiteRuntime,
   resolveThemeConfig,
+  selectLocale,
 } from "@openblog/core";
 import { getThemeStylesheet } from "@openblog/themes";
 
 import config from "../../../../openblog.config";
 
-export { config };
+export const sourceConfig = config;
+const selected = selectLocale(config, process.env.OPENBLOG_LOCALE);
+export { selected as config };
 
-export const siteRuntime = resolveSiteRuntime(config);
+export const siteRuntime = resolveSiteRuntime(selected);
 export const siteHelpers = createSiteHelpers(siteRuntime);
 
 export const site = {
@@ -17,7 +20,7 @@ export const site = {
   tagline: config.site.tagline ?? "",
   description: config.site.description,
   github: config.site.github ?? "",
-  locale: config.site.locale,
+  locale: selected.site.locale,
 } as const;
 
 export const resolvedTheme = resolveThemeConfig(config.theme);

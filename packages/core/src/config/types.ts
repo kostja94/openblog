@@ -157,6 +157,15 @@ export interface ResolvedFeatures {
 }
 
 export interface OpenBlogConfig {
+  /** Restricted articles are omitted unless this ID matches. */
+  siteId?: string;
+  contentTypes?: Record<string, { label: string; fields: Record<string, string> }>;
+  cta?: { label: string; href: string; track?: boolean };
+  discovery?: { search?: boolean; maxSearchBytes?: number; progress?: boolean };
+  /** One deployment per locale. The first entry is the default. */
+  i18n?: { locales: string[]; prefixDefault?: boolean };
+  /** Old absolute paths mapped to published article paths, on this origin. */
+  redirects?: Record<string, string>;
   site: OpenBlogSiteConfig;
   content: OpenBlogContentConfig;
   /** Preset slug string or full theme config (see INTEGRATION.md / docs/theming.md) */

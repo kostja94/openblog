@@ -11,7 +11,7 @@ Greenfield workflow for a **new OpenBlog instance**. Use when the user **does no
 
 If unclear, ask:
 
-> Do you want to mount `/blog` on an **existing product site** (→ [INTEGRATION.md](../../INTEGRATION.md)), or **run a local demo first** (→ `create-openblog`)?
+> Do you want to mount `/blog` on an **existing product site** (→ [INTEGRATION.md](https://github.com/kostja94/openblog/blob/main/INTEGRATION.md)), or **run a local demo first** (→ `create-openblog`)?
 
 Only use this skill after they choose greenfield / try-first.
 
@@ -28,17 +28,19 @@ Only use this skill after they choose greenfield / try-first.
 ```bash
 git clone https://github.com/kostja94/openblog.git
 cd openblog
-npm run create-openblog -- my-blog
+npm ci
+npm run create-openblog -- ../my-blog
+cd ../my-blog
 ```
 
-Options: `--dir <name>`, `--preset vercel-geist`, `--no-install`. See `packages/create-openblog/README.md`.
+Options: `--dir <name>`, `--preset vercel-geist`, `--no-install`. See the [CLI guide](https://github.com/kostja94/openblog/blob/main/packages/create-openblog/README.md). Run `npm install` now if you chose `--no-install`.
 
 ### 2. Configure `openblog.config.ts`
 
-At repo root, set:
+In the generated project root, set:
 
 - `site` — name, description, locale, `url`
-- `content` — adapter and content dir (default `templates/next/content/blog`)
+- `content` — adapter and content dir (default `content/blog`)
 - `theme` — preset id or custom; run `theme:sync` after changes
 - `features` — toggle categories, tags, authors, RSS (see `docs/features.md` in monorepo, or `FEATURES.md` in scaffolded projects)
 - `components.optional` — Blog Chrome toggles (TOC, share bar, etc.)
@@ -47,7 +49,7 @@ The flags select existing OpenBlog UI. If the user needs a new or substantially 
 
 ### 3. Deploy environment
 
-Copy `templates/next/.env.example` → `.env.local`:
+Copy `.env.example` → `.env.local`:
 
 ```env
 SITE_URL=https://yourdomain.com
@@ -56,15 +58,15 @@ BLOG_BASE_PATH=/blog       # subdirectory only
 # ASSET_PREFIX=/blog       # if static assets 404 behind reverse proxy
 ```
 
-See `templates/next/docs/DEPLOY-ROUTING.md` for mode details.
+See `docs/DEPLOY-ROUTING.md` for mode details.
 
 ### 4. Theme sync
 
 ```bash
-npm run theme:sync   # writes templates/next/src/app/theme.generated.css
+npm run theme:sync   # writes src/app/theme.generated.css
 ```
 
-`dev` and `build` run `theme:sync` automatically. See `docs/theming.md`. Optional: `npm run theme:infer -- --url https://…` for draft palette hints.
+`dev` and `build` run `theme:sync` automatically. Only in the original OpenBlog checkout, see `docs/theming.md` and use `npm run theme:infer -- --url https://…` for draft palette hints.
 
 ### 5. Features
 
@@ -72,10 +74,9 @@ Edit `features` in `openblog.config.ts` to disable taxonomy/feeds the site does 
 
 ### 6. Validate and build
 
-From repo root:
+From the generated project root, run:
 
 ```bash
-npm install
 npm run validate:posts
 npm run build
 npm run dev   # → http://localhost:3000/blog

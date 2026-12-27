@@ -1,14 +1,13 @@
 /**
  * Subdomain deploy routing — rewrites public URLs to internal /blog/* paths.
- * Active only when DEPLOY_MODE=subdomain; no-op for subdirectory/standalone.
+ * Also maps custom and locale-prefixed blog paths. Default /blog needs no rewrite.
  *
- * Next.js 16+ deprecates middleware.ts in favor of proxy.ts. This template keeps
- * middleware.ts for Next.js 15 compatibility. See docs/DEPLOY-ROUTING.md.
+ * Next.js 16 Node.js proxy. See docs/DEPLOY-ROUTING.md.
  */
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // Next config injects the same resolved values used by UI, metadata and feeds.
   const mode = process.env.OPENBLOG_DEPLOY_MODE;
   const base = process.env.OPENBLOG_BLOG_BASE_PATH ?? "/blog";
@@ -27,7 +26,8 @@ export function middleware(request: NextRequest) {
   const sitemap = suffix === "/sitemap.xml";
   const feed = suffix === "/rss.xml";
   if (feed && process.env.FEATURES_RSS === "false") return NextResponse.next();
-  if (!socialImage && !sitemap && !feed && suffix.includes(".")) return NextResponse.next();
+  const search = suffix === "/search.json" && process.env.OPENBLOG_SEARCH === "true";
+  if (!socialImage && !sitemap && !feed && !search && suffix.includes(".")) return NextResponse.next();
   const target = request.nextUrl.clone();
   target.pathname = suffix === "/" ? "/blog" : `/blog${suffix}`;
   return NextResponse.rewrite(target);

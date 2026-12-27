@@ -22,8 +22,12 @@ export function getPostExcerpt(description: string, maxLength = 140): string {
 }
 
 export function getReadingMinutes(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
+  let characters = 0;
+  const words = content.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, () => {
+    characters++;
+    return " ";
+  }).match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+  return Math.max(1, Math.round(words / 200 + characters / 400));
 }
 
 export function stripDuplicateH1(content: string, title: string): string {

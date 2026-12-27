@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSiteHelpers, resolveSiteRuntime, type Post, type OpenBlogConfig } from "@openblog/core";
-import { validatePostReferences } from "./references";
+import { publishedRoutes, validatePostReferences } from "./references";
 import { inspectLocalCover } from "../../../../templates/next/src/lib/cover-assets";
 
 const roots: string[] = [];
@@ -74,4 +74,26 @@ describe("published Markdown reference validation", () => {
     const result = await validatePostReferences([post("source", '![](/diagram.svg)\n\n[Read][undefined]\n\n`![Sample](/missing.png)`\n\n```md\n[Example](/blog/missing)\n```')], site(), fixture());
     expect(result.errors).toEqual([]); expect(result.warnings).toHaveLength(2);
   });
+});
+
+it("checks alternate-language targets and keeps pagination in the route inventory", async () => {
+  const source = post("source", "[Good](/zh/blog/shared#content-good) [Missing](/zh/blog/absent)");
+  const inventory = publishedRoutes([
+    { site: site(), posts: [source, ...Array.from({ length: 12 }, (_, i) => post("p-" + i, ""))] },
+    { site: site("standalone", "/zh/blog"), posts: [post("shared", "## Good")] },
+  ]);
+  expect(inventory.routes.has("/blog/page/2")).toBe(true);
+  const result = await validatePostReferences([source], site(), { ...fixture(), inventory });
+  expect(result.errors).toHaveLength(1);
+  expect(result.errors[0]).toContain("/zh/blog/absent");
+});
+
+it("rejects empty local captions and accepts a WebVTT cue", async () => {
+  const options = fixture();
+  const item = { ...post("demo", ""), video: { title: "Demo", src: "https://example.org/movie.mp4", captions: "/demo.vtt" } };
+  const file = path.join(options.publicDir, "demo.vtt");
+  fs.writeFileSync(file, "WEBVTT\n\n");
+  expect((await validatePostReferences([item], site(), options)).errors.join(" ")).toContain("WebVTT");
+  fs.writeFileSync(file, "WEBVTT\n\n00:00.000 --> 00:02.000\nWelcome\n");
+  expect((await validatePostReferences([item], site(), options)).errors).toEqual([]);
 });

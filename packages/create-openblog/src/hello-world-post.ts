@@ -3,7 +3,7 @@ export function generateHelloWorldPost(siteName: string): string {
   const today = new Date().toISOString().slice(0, 10);
 
   return `---
-title: "Hello, ${siteName}"
+title: ${JSON.stringify("Hello, " + siteName)}
 description: "Welcome to your new OpenBlog site. Edit this post in content/blog/hello-world.md, add more Markdown files, and run npm run dev to preview locally."
 dek: "Your first article lives in Git, alongside your blog's configuration and design."
 excerpt: "A first look at your Git-backed blog and the files that make it yours."

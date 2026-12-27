@@ -13,11 +13,11 @@ OpenBlog is a **blog module**, not a full site builder. This skill wires the blo
 
 Before scaffolding, ask:
 
-> Do you already have a product site? If yes, start from **[INTEGRATION.md](../../INTEGRATION.md)** (subdirectory / subdomain / monorepo). Use `create-openblog` only for a greenfield demo.
+> Do you already have a product site? If yes, start from **`INTEGRATION.md`** (subdirectory / subdomain / monorepo). Use `create-openblog` only for a greenfield demo.
 
 If they have a site URL → proceed below. If greenfield only → hand off to `setup-blog-module`.
 
-**Start by reading [INTEGRATION.md](../../INTEGRATION.md)** — it is the single entry point.
+Start with `INTEGRATION.md` in the OpenBlog checkout for the revision in use. If the skill is installed separately, use the [upstream guide](https://github.com/kostja94/openblog/blob/main/INTEGRATION.md).
 
 ## When to use
 

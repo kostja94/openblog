@@ -1,46 +1,59 @@
-# Public release checklist
+---
+title: OpenBlog release preparation
+description: Unreleased changes, version ownership, installation tests and distribution boundaries.
+type: guide
+date: 2026-08-29
+updated: 2026-12-28
+---
 
-Use when making the OpenBlog GitHub repo public.
+# Release preparation
 
-## Recommended: sync npm publish
+## Unreleased changes
 
-**Yes — publish `create-openblog` the same day as the public GitHub launch.**
+The release target is the version in the [root manifest](../package.json). Repository changes and local archives do not establish npm availability. This revision consolidates the earlier 0.2 application and 0.3 library versions into a single version line.
 
-Reason: README lists `npx create-openblog` for the “try it first” path. If npm is empty, first-time visitors hit a broken command.
+| Area | Changes and upgrade checks |
+| --- | --- |
+| Installation | The compiled CLI bundles an allowlisted scaffold with four local workspaces. Use Node.js 22.13+ on the 22.x line for the complete rehearsal. |
+| Existing content | Run `npm run --silent doctor` and a migration dry run before changing old author, category or summary fields. Review each candidate and preserve existing URLs. |
+| Internationalization | Flat content remains supported. Language builds use locale folders and optional translation keys. Verify redirects and alternate URLs before switching traffic. |
+| Publishing | Search, typed collections, series, scoped content and local previews are available. Public indexing includes every published article without a site restriction. Review sharing before adding another site. |
+| Integrations | Database adapters, analytics and video fields are optional. See [site operations](../templates/next/README.md#discovery-and-extensions). |
 
-### Pre-publish
+## Version ownership
+
+Only `create-openblog` is distributable. The repository root, template, components, content, core and themes remain private. Their versions and local dependency pins must match the CLI. Run `npm run version:sync -- X.Y.Z` with a numeric target when preparing a new version. This changes manifests and matching lock records only. Review the diff and update these notes. Use npm to regenerate external dependency changes in a clean checkout without `node_modules`. Keep platform packages for Linux and Windows. Pin Next.js, React and React DOM together in the root development dependencies and template dependencies so shared components resolve the same runtime.
+
+## Rehearse without publishing
+
+From a fresh checkout of the exact revision under review:
 
 ```bash
-npm run test
-npm run test:scaffold
-npm run build
-npm run bundle-scaffold --workspace=create-openblog
+npm ci --include=optional
+npm run release:check
+npm run create-openblog -- --version
+npm run check:full
+npm run example:sqlite
 ```
 
-### Publish `create-openblog`
+| Check | What a pass means |
+| --- | --- |
+| `release:check` | Seven manifests, workspace links, dependency integrity, private flags, CLI packaging and relative documentation links agree. |
+| `test:editor` | A draft can be inspected locally, concurrent imports cannot overwrite it, and other sites stay out of migration output. |
+| `test:static` | Language builds contain the expected search results, collections, feeds, assets and alternate links. |
+| `check` | Tests, contract checks, lint, content validation, production build and emitted metadata checks succeed. |
+| `test:pack` | A clean staged pack installs offline. The CLI version, private packages, instructions and license are present under a Unicode path. Unlisted files stay out. |
+| `test:scaffold` | The real workspace tarball installs in an isolated consumer. Both packaging tests compare the installed file list with the allowlist and the archive checksum with the consumer lockfile. Its CLI creates a sibling project, installs dependencies, reinstalls from its lockfile and serves standalone, subdomain and reduced-feature builds over loopback. |
 
-```bash
-cd packages/create-openblog
-npm publish --access public
-```
+`check:full` runs the first six checks. The optional SQLite example uses Node's built-in SQLite API. Allow network access for dependency installation. Push a reviewed `candidate/**` branch to run CI on Windows and Linux. The workflow compares the staged and workspace archives on each runner, records the commit, version and SHA-512 in the job summaries, and checks that both platforms agree. No job publishes packages. ESLint 10 runs the Next.js, React Hooks and TypeScript checks. Biome checks JSX and accessibility. Leave `OPENBLOG_SMOKE_PREVIEW` unset for automatic fixture cleanup.
 
-Verify:
+## Review before distribution
 
-```bash
-npx create-openblog@latest my-test-blog --no-install
-```
+1. Review the diff, [integration guide](../INTEGRATION.md), [CLI instructions](../packages/create-openblog/README.md) and generated README.
+2. Inspect the tarball file list, version, license and integrity from the exact revision intended for release. Exclude local settings, private content, logs and credentials.
+3. Record the revision, runtime versions tested and platform gaps. Check the public registry immediately before publishing. A missing record does not guarantee a name is available. Verify the authorized npm account, publisher access and second factor separately. For a published package name, check its owners and confirm the target version is unused. Before creating a release tag, verify that the reviewed commit matches both CI summaries. Recheck the exact archive against their SHA-512 and stop on any difference.
+4. Stop here for a rehearsal. Publication, visibility changes, pushes, tags and hosted releases are separate actions.
 
-### GitHub
+## Recovery
 
-1. Push repo (ensure root `.gitignore` excludes `node_modules/`, `.next/`, `audit-test-blog/`)
-2. Tag release (e.g. `v0.3.0`)
-3. GitHub Release notes: highlight **INTEGRATION.md** as primary path + `npx create-openblog` for greenfield
-
-## Primary vs secondary messaging
-
-| Audience | Entry |
-|----------|--------|
-| Product teams (default) | [INTEGRATION.md](../INTEGRATION.md) |
-| Try-first / greenfield | `npx create-openblog` |
-
-Agents should ask which path applies — see [AGENTS.md](../AGENTS.md#agent-route-the-user-first).
+If a check fails, fix the source or lockfile and rerun the rehearsal in a new directory. For an existing site, restore its last working commit and lockfile and rebuild. Restore content from the reviewed pre-migration commit if necessary.

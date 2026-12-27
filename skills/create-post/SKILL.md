@@ -9,19 +9,21 @@ description: Add an OpenBlog Markdown post with valid frontmatter and structure 
 
 For content strategy, keyword targeting, GEO, or post optimization → use **marketing-skills**.
 
+For an existing draft file, run `npm run --silent blog -- draft <absolute-path> --locale <tag>` first. Append `--write` only when adding the draft is authorized. Inspect `npm run --silent blog -- preview <slug> --locale <tag>` locally. Preview HTML may contain unpublished content. Never put it in public assets. Check `sites`, `topics`, series position and related slugs in the selected edition before publishing. Omit `--locale` for the default language.
+
 ## Steps
 
-1. Read `AGENTS.md` and inspect existing posts in `content/blog/`.
+1. Read `AGENTS.md` and inspect the configured content root for the active site and locale.
 2. Confirm the user supplied content or a clear brief; do not invent long-form copy without input.
 3. Choose a unique kebab-case `slug` matching the filename.
 4. Write frontmatter that passes `postFrontmatterSchema`; follow the article copy responsibilities in `AGENTS.md` instead of substituting fields for one another. Select existing author IDs from `content/authors/` and an ordered, unique `categories` ID list from `content/categories/`. Ancestors are derived; do not repeat them merely to populate parent archives. Optional `articleType` follows the independent values defined in `AGENTS.md`, not a layout name. Do not derive identities, category URLs, or credentials from display names. Tags are non-link labels, not archive-page destinations.
 5. Write Markdown body with:
    - One `#` title (optional; stripped if duplicate of frontmatter title)
    - `##` sections for structure
-   - Internal links to other posts using `/blog/{slug}` paths
-6. Run `npm run validate:posts` in `templates/next`.
+   - Internal links from the selected edition’s `postPath(slug)` helper
+6. Run `npm run validate:posts` from the project root.
 
-Create the file at `templates/next/content/blog/{slug}.md`.
+Resolve `content.options.dir` from the template workspace (generated project root for standalone). Append the locale when i18n is enabled, then `{slug}.md`. Confirm the target site and sharing scope.
 
 ## Frontmatter template
 

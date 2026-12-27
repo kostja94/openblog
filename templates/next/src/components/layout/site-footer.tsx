@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BlogLink as Link } from "@openblog/components";
 
 import { chromeBrand } from "@/chrome/brand";
 import { footerColumns, footerLegalLinks } from "@/chrome/site-chrome";

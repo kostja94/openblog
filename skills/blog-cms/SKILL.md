@@ -5,7 +5,8 @@ description: >-
   sites (Markdown, Next.js, theme, chrome, sitemap/RSS). Routes agents to
   integrate on an existing site or scaffold greenfield. Use when the user
   mentions blog CMS, OpenBlog, /blog on a product site, headless blog,
-  Git-backed blog, or create-openblog.
+  Git-backed blog, content inventory, collections, series, draft preview,
+  internal link audit, migration, or create-openblog.
 ---
 
 # Blog CMS (OpenBlog)
@@ -48,7 +49,7 @@ When working **inside the OpenBlog monorepo**, read `AGENTS.md` and skill files 
 
 > OpenBlog has two common paths:  
 > 1. **Existing product site** → integrate `/blog` via INTEGRATION.md (recommended)  
-> 2. **Try it first** → clone the repo, then `npm run create-openblog -- my-blog`
+> 2. **Try it first** → clone the repo, then `npm ci && npm run create-openblog -- ../my-blog`
 > Which applies to you? If you have a product site URL, share it.
 
 | User situation | Action | Follow-up skill |
@@ -58,7 +59,10 @@ When working **inside the OpenBlog monorepo**, read `AGENTS.md` and skill files 
 | **Module already wired** — add or edit a post | Content model + validate | `create-post` |
 | **Pre-merge / deploy checks** on blog posts | Validate + build | `validate-blog-seo` |
 | **Ready to merge and deploy** | Git → CI checklist | `publish` |
-| **Ready to merge and deploy** | Git → CI → CDN checklist | `publish` |
+| **Inspect content** | Run `npm run --silent blog -- list` or `search "terms"`. Add `--locale zh` for an edition. | `blog-cms` |
+| **Legacy upgrade** | Run `npm run --silent doctor` and `npm run --silent migrate -- --dry-run`. Review explicit ID mappings and independent summaries. | `blog-cms` |
+| **Collections or extensions** | Read the template README, inspect the active site ID, confirm scopes and validate each affected edition. | `create-post` |
+| **Link inventory** | Run `npm run --silent blog -- audit`. Report source paths, unresolved destinations and orphan counts separately. | `validate-blog-seo` |
 
 **Do not** default to `create-openblog` when the user mentions an existing website, product URL, chrome, or navbar alignment.
 
@@ -86,8 +90,9 @@ Read **`setup-blog-module`** skill.
 ```bash
 git clone https://github.com/kostja94/openblog.git
 cd openblog
-npm run create-openblog -- my-blog
-cd my-blog && npm install && npm run dev
+npm ci
+npm run create-openblog -- ../my-blog
+cd ../my-blog && npm run dev
 ```
 
 Configure `openblog.config.ts` (site, theme, `features`, `components.optional`). Run `npm run theme:sync` after theme changes.
@@ -108,7 +113,7 @@ Configure `openblog.config.ts` (site, theme, `features`, `components.optional`).
 
 | Layer | Purpose |
 |-------|---------|
-| **Git Markdown / MDX** | Portable content, version history, no database |
+| **Git Markdown (.md)** | Portable content, version history, no database |
 | **Blog routes + theme + chrome** | List, post, taxonomy — styled to match product site |
 | **SEO primitives** | Sitemap, RSS, robots, canonical, JSON-LD, static pages |
 | **Agent contract** | `AGENTS.md` + skills for schema and publish rules |
@@ -122,11 +127,12 @@ Optional `features` toggles: categories, tags, authors, RSS (see `docs/features.
 ## Commands (monorepo or scaffold)
 
 ```bash
-npm install
+npm ci                   # after cloning, or in a project with a lockfile
 npm run dev              # → http://localhost:3000/blog
 npm run validate:posts
 npm run theme:sync
 npm run build
+# Only from the OpenBlog monorepo root
 npm run integrate -- --site https://yourproduct.com   # brand manifest draft
 ```
 

@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-import { parseMarkdownFrontmatter } from "./frontmatter";
+import { belongsToSite, parseMarkdownFrontmatter } from "./frontmatter";
 import { loadAuthorDirectory, resolvePostAuthors } from "./authors";
 import { loadCategoryDirectory, resolvePostCategory } from "./categories";
 import {
@@ -27,6 +27,8 @@ export interface ValidateLocalMdResult {
 export function validateLocalMdContentDir(
   contentDir: string,
   features: ResolvedFeatures = ALL_FEATURES_ENABLED,
+  taxonomyRoot = contentDir,
+  siteId?: string,
 ): ValidateLocalMdResult {
   const errors: string[] = [];
 
@@ -40,6 +42,13 @@ export function validateLocalMdContentDir(
 
   const files = fs.readdirSync(contentDir).filter((file) => file.endsWith(".md"));
 
+  let authors, categories;
+  try {
+    authors = features.authors ? loadAuthorDirectory(taxonomyRoot) : new Map();
+    categories = features.categories ? loadCategoryDirectory(taxonomyRoot) : new Map();
+  } catch (error) {
+    return { ok: false, fileCount: files.length, errors: [String(error)] };
+  }
   for (const file of files) {
     const filePath = path.join(contentDir, file);
     const raw = fs.readFileSync(filePath, "utf8");
@@ -47,6 +56,7 @@ export function validateLocalMdContentDir(
     let content: string;
     try {
       ({ data, content } = parseMarkdownFrontmatter(raw));
+      if (!belongsToSite(data, siteId)) continue;
     } catch (error) {
       errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`);
       continue;
@@ -67,11 +77,11 @@ export function validateLocalMdContentDir(
     }
     for (const error of validateArticleContent(stripDuplicateH1(content!, result.data.title), !result.data.draft)) errors.push(`✗ ${file}: ${error}`);
     if (features.authors) {
-      try { resolvePostAuthors(result.data.authors!, loadAuthorDirectory(contentDir)); }
+      try { resolvePostAuthors(result.data.authors!, authors); }
       catch (error) { errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`); }
     }
     if (features.categories) {
-      try { const directory = loadCategoryDirectory(contentDir); result.data.categories!.forEach((id) => resolvePostCategory(id, directory)); }
+      try { const directory = categories; result.data.categories!.forEach((id) => resolvePostCategory(id, directory)); }
       catch (error) { errors.push(`✗ ${file}: ${error instanceof Error ? error.message : String(error)}`); }
     }
   }

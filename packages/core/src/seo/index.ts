@@ -1,3 +1,4 @@
+import { collections, collectionPath } from "../collections";
 import type { BlogIndexData, Post, PostMeta } from "../types/post";
 import type { AuthorProfile } from "../types/author";
 import type { CategoryProfile, ResolvedCategory } from "../types/category";
@@ -18,6 +19,7 @@ export function buildFaqJsonLd(post: Post, site: SiteHelpers) {
   const url = site.absoluteUrl(site.postPath(post.slug));
   return {
     "@context": "https://schema.org", "@type": "FAQPage", "@id": `${url}#article-faq`, url,
+    inLanguage: site.runtime.site.locale,
     mainEntity: faq.items.map(({ question, answer }) => ({
       "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },
     })),
@@ -81,6 +83,13 @@ export function buildBlogPostingJsonLd(post: Post | PostMeta, site: SiteHelpers)
     ...(features.categories && post.categories.length
       ? { articleSection: post.categories.map((category) => category.name) }
       : {}),
+    ...(post.series ? { isPartOf: { "@type": "CreativeWorkSeries", name: post.series.id,
+      url: site.absoluteUrl(site.blogPath(collectionPath("series", post.series.id))) }, position: post.series.order } : {}),
+    ...(post.topics ? { about: post.topics.map(id => ({ "@type": "Thing", name: id,
+      url: site.absoluteUrl(site.blogPath(collectionPath("topic", id))) })) } : {}),
+    ...(post.video ? { video: { "@type": "VideoObject", name: post.video.title, description: post.description,
+      uploadDate: post.date, contentUrl: resolvePostImageUrl(post.video.src, site.absoluteUrl),
+      thumbnailUrl: resolvePostImageUrl(post.video.poster ?? post.coverImage, site.absoluteUrl) } } : {}),
     ...(post.articleType ? { genre: ARTICLE_TYPE_LABELS[post.articleType] } : {}),
     url,
     ...(imageUrl ? { image: [imageUrl] } : {}),
@@ -237,6 +246,9 @@ export function buildSitemapXml(posts: PostMeta[], site: SiteHelpers): string {
   const features = site.runtime.features;
   const entries: { loc: string; lastmod?: string }[] = [];
 
+  for (const group of collections(posts)) entries.push({
+    loc: site.absoluteUrl(site.blogPath(group.path)), lastmod: latestDateFromPosts(group.posts),
+  });
   const blogLastmod = latestDateFromPosts(posts);
   entries.push({
     loc: site.absoluteUrl(site.blogPath()),

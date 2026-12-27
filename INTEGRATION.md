@@ -9,7 +9,11 @@ Most teams **do not** build a blog from zero — they mount OpenBlog on a produc
 
 ---
 
-## Three layers (do not confuse)
+## Inspect the host
+
+From the OpenBlog checkout run `npm ci`, then `npm run create-openblog -- integrate ../host`. This local inspection returns a plan for an App Router mount or a headless integration. Review route conflicts before copying files. `npm run integrate -- --site <public-url>` fetches public brand information and serves a different purpose. See [deployment and language configuration](./templates/next/README.md#upgrades-and-locales).
+
+## Three layers
 
 | Layer | What | Where | You replace? |
 |-------|------|-------|--------------|

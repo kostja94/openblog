@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "./middleware";
+import { proxy } from "./proxy";
 
 afterEach(() => vi.unstubAllEnvs());
-const rewrite = (pathname: string) => middleware(new NextRequest(`https://blog.example.com${pathname}`)).headers.get("x-middleware-rewrite");
+const rewrite = (pathname: string) => proxy(new NextRequest(`https://blog.example.com${pathname}`)).headers.get("x-middleware-rewrite");
 
 describe("resolved deployment routing", () => {
   it("uses resolved config even when the raw environment disagrees", () => {
@@ -23,6 +23,15 @@ describe("resolved deployment routing", () => {
   it.each(["/blog", "/blog/post", "/api", "/api/health", "/_next/static/app.js", "/images/cover.png", "/robots.txt"])("leaves internal/static path %s", (pathname) => {
     vi.stubEnv("OPENBLOG_DEPLOY_MODE", "subdomain");
     expect(rewrite(pathname)).toBeNull();
+  });
+  it.each(["", "/journal", "/zh/blog"])("routes only enabled search at %s", base => {
+    vi.stubEnv("OPENBLOG_DEPLOY_MODE", base ? "subdirectory" : "subdomain");
+    vi.stubEnv("OPENBLOG_BLOG_BASE_PATH", base);
+    vi.stubEnv("OPENBLOG_SEARCH", "true");
+    expect(rewrite(base + "/search.json")).toBe("https://blog.example.com/blog/search.json");
+    expect(rewrite(base + "/other.json")).toBeNull();
+    vi.stubEnv("OPENBLOG_SEARCH", "false");
+    expect(rewrite(base + "/search.json")).toBeNull();
   });
   it("keeps disabled RSS unavailable", () => {
     vi.stubEnv("OPENBLOG_DEPLOY_MODE", "subdomain");

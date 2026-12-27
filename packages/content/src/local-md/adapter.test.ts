@@ -86,6 +86,7 @@ describe("createLocalMdAdapter", () => {
     const adapter = createLocalMdAdapter({ contentDir, features: featuresOff });
     expect(adapter.getPost("test-post")?.coverImage).toBeUndefined();
     fs.writeFileSync(path.join(contentDir, "test-post.md"), validFrontmatter.replace('slug: test-post', 'cover: /images/featured.png\nslug: test-post') + bodyImage);
+    adapter.invalidate();
     const service = createContentService(adapter);
     expect(service.getPost("test-post")?.coverImage).toBe("/images/featured.png");
     expect(service.getBlogIndexData().latest[0]?.coverImage).toBe("/images/featured.png");

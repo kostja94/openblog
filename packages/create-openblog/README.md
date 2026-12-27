@@ -2,20 +2,26 @@
 
 Scaffold a new [OpenBlog](https://github.com/kostja94/openblog) site from the official Next.js template.
 
-## Usage
+## Try this revision
+
+Use Node.js 22.13+ on the 22.x line and npm. The package manifest lists all supported Node releases. These commands run the local source and work before an npm release.
 
 ```bash
-# From the OpenBlog monorepo (clone github.com/kostja94/openblog first)
-npm run create-openblog -- my-blog
-
-# From packages/create-openblog (maintainers)
-npm run create --workspace=create-openblog -- my-blog
+# From a checkout of OpenBlog
+npm ci
+npm run create-openblog -- --version
+npm run create-openblog -- ../my-blog
+cd ../my-blog
+npm run dev
 ```
+
+For an existing host, run `npm run create-openblog -- integrate ../host` from the repository root. This prints a read-only integration plan.
 
 ## Options
 
 | Flag | Description |
 |------|-------------|
+| `-v`, `--version` | Print the installed CLI version and exit |
 | `--dir <name>` | Project folder (default: first arg or `my-openblog`) |
 | `--preset <preset>` | Theme preset (default: `vercel-geist`) |
 | `--no-install` | Skip `npm install` |
@@ -27,38 +33,22 @@ npm run create --workspace=create-openblog -- my-blog
 - Generated `openblog.config.ts` with site name, theme preset, and `features` block
 - Sample post at `content/blog/hello-world.md`
 - Local `AGENTS.md` content contract (derived from the maintained root contract, with Next.js instructions preserved) and `FEATURES.md` reference
+- The upstream MIT license in `OPENBLOG-LICENSE`
 
-## Template resolution
+## Verify the result
 
-`create-openblog` resolves scaffold assets in this order:
+The application root contains `src/`, `content/`, `packages/` and `openblog.config.ts`. Run `npm install` only if you skipped installation. Keep the generated lockfile, then use `npm ci` for repeatable reinstalls. Run `npm run check` and open `http://localhost:3000/blog` with the dev server running.
 
-1. **Monorepo checkout (development)** — reads from the OpenBlog repo root (`../../templates/next`, `../../packages/` relative to this package).
-2. **Published npm package** — reads from the bundled `scaffold/` directory inside the package (populated by `prepublishOnly` before publish).
-
-The generated project always uses the same relative paths (`templates/next`, `packages/`) regardless of which source was used.
-
-## Publishing
-
-Before `npm publish`, `prepublishOnly` runs `scripts/bundle-scaffold.ts`, which copies:
-
-- `templates/next` (excluding `node_modules`, `.next`)
-- `packages/*` except `create-openblog`
-- Root `AGENTS.md` and `docs/features.md` sources used to generate the standalone instructions
-
-The generated `scaffold/` directory is gitignored locally; it is included in the published tarball via the `files` field in `package.json`.
-
-To refresh the bundle manually:
+For a local tarball, install the archive in an empty tools directory and run the installed CLI:
 
 ```bash
-npm run bundle-scaffold --workspace=create-openblog
+npm install --offline ./create-openblog-X.Y.Z.tgz
+npm exec --offline -- create-openblog --version
+npm exec --offline -- create-openblog ../my-blog --no-install
 ```
 
-## Next steps after scaffolding
+Replace the version placeholder with the archive version. Installing the CLI from the archive works offline. Run `npm install` in the new site with registry access or a populated cache.
 
-```bash
-cd my-blog
-npm install   # skipped if you omitted --no-install
-npm run dev
-```
+## Maintainers
 
-Open `http://localhost:3000/blog`.
+`prepack` compiles the CLI and copies the template, private workspace sources, license and instructions into `scaffold/`. Update `src/scaffold-files.ts` when adding runtime files. Run `npm run test:pack` for the offline packaging test and `npm run test:scaffold` for the full install and HTTP checks. See the [release guide](https://github.com/kostja94/openblog/blob/main/docs/releasing.md).

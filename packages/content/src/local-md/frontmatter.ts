@@ -1,3 +1,4 @@
+import { postFrontmatterBaseSchema } from "@openblog/core";
 import { parseDocument } from "yaml";
 
 /** YAML frontmatter only: never execute language-tagged JavaScript metadata. */
@@ -17,4 +18,11 @@ export function parseMarkdownFrontmatter(raw: string): { data: unknown; content:
     data: document.toJS({ maxAliasCount: 100 }) ?? {},
     content: rest.slice(closing.index + closing[0].length),
   };
+}
+
+const scope = postFrontmatterBaseSchema.pick({ sites: true });
+
+export function belongsToSite(data: unknown, siteId?: string) {
+  const { sites } = scope.parse(data);
+  return !sites || Boolean(siteId && sites.includes(siteId));
 }

@@ -31,3 +31,7 @@ export {
 } from "./registry";
 export type { ComponentRegistry } from "./registry";
 export { Pagination } from "./required/pagination";
+
+export { BlogLink } from "./blog-link";
+export type { ArticleSlots, ArticleLayoutProps } from "./required/article-layout";
+export { ArticleSearch } from "./optional/discovery";

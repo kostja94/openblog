@@ -28,11 +28,9 @@
 
 5. Nav links to Product/Docs should use **absolute URLs** to `yourproduct.com` with `external: true`.
 
-## Edge routing (middleware / proxy)
+## Next.js proxy
 
-OpenBlog template includes subdomain URL rewrites in `templates/next/src/middleware.ts`. When `DEPLOY_MODE=subdomain`, it maps public paths like `/{slug}` to internal `/blog/{slug}` routes. In `subdirectory` or `standalone` mode the handler is a no-op.
-
-**Next.js 16+ note:** Next.js renamed the convention from `middleware.ts` to `proxy.ts` (export `proxy` instead of `middleware`). The OpenBlog template **keeps `middleware.ts` by default** for compatibility with Next.js 15 and earlier. After upgrading to Next.js 16+, you can run `npx @next/codemod@canary middleware-to-proxy .` in your template copy to migrate — see the full routing reference:
+The template uses `templates/next/src/proxy.ts` on Next.js 16. In subdomain mode it maps public paths such as `/{slug}` to `/blog/{slug}`. With the default subdirectory prefix it passes requests through. Merge these rules with any proxy already in the host.
 
 → **[templates/next/docs/DEPLOY-ROUTING.md](../../templates/next/docs/DEPLOY-ROUTING.md)**
 

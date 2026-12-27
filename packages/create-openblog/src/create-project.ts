@@ -2,7 +2,7 @@ import { spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
-import { copyDir } from "./copy-dir.js";
+import { copyScaffold } from "./scaffold.js";
 import { formatSiteName, generateOpenBlogConfig } from "./generate-config.js";
 import { generateHelloWorldPost } from "./hello-world-post.js";
 import { patchStandalonePaths } from "./patch-standalone.js";
@@ -36,8 +36,6 @@ export function createProject(options: CreateOptions): CreateProjectResult {
   }
 
   const repoRoot = resolveOpenBlogRepoRoot();
-  const templateDir = path.join(repoRoot, "templates/next");
-  const packagesDir = path.join(repoRoot, "packages");
   const targetDir = path.resolve(process.cwd(), options.dir);
 
   if (fs.existsSync(targetDir)) {
@@ -48,15 +46,12 @@ export function createProject(options: CreateOptions): CreateProjectResult {
 
   console.log(`Creating OpenBlog project in ${targetDir}...`);
 
-  copyDir(templateDir, targetDir, { excludeSuffixes: [".test.ts"] });
-  copyDir(packagesDir, path.join(targetDir, "packages"), {
-    excludeDirs: new Set(["node_modules", ".next", "create-openblog"]),
-    excludeSuffixes: [".test.ts"],
-  });
+  copyScaffold(repoRoot, targetDir, true);
 
+  fs.copyFileSync(path.join(repoRoot, "LICENSE"), path.join(targetDir, "OPENBLOG-LICENSE"));
   writeStandaloneDocs(repoRoot, targetDir);
 
-  const siteName = formatSiteName(options.dir);
+  const siteName = formatSiteName(path.basename(targetDir)) || "OpenBlog";
   fs.writeFileSync(
     path.join(targetDir, "openblog.config.ts"),
     generateOpenBlogConfig({ siteName, preset: options.preset }),
@@ -65,27 +60,16 @@ export function createProject(options: CreateOptions): CreateProjectResult {
 
   const blogDir = path.join(targetDir, "content/blog");
   fs.mkdirSync(blogDir, { recursive: true });
-  for (const file of fs.readdirSync(blogDir)) {
-    if (file.endsWith(".md")) {
-      fs.unlinkSync(path.join(blogDir, file));
-    }
-  }
   fs.writeFileSync(path.join(blogDir, "hello-world.md"), generateHelloWorldPost(siteName), "utf8");
 
   const authorsDir = path.join(targetDir, "content/authors");
   fs.mkdirSync(authorsDir, { recursive: true });
-  for (const file of fs.readdirSync(authorsDir).filter((name) => name.endsWith(".json"))) {
-    fs.unlinkSync(path.join(authorsDir, file));
-  }
   fs.writeFileSync(path.join(authorsDir, "site.json"), JSON.stringify({
     id: "site", slug: "editorial-team", name: siteName, type: "Organization",
   }, null, 2) + "\n", "utf8");
 
   const categoriesDir = path.join(targetDir, "content/categories");
   fs.mkdirSync(categoriesDir, { recursive: true });
-  for (const file of fs.readdirSync(categoriesDir).filter((name) => name.endsWith(".json"))) {
-    fs.unlinkSync(path.join(categoriesDir, file));
-  }
   fs.writeFileSync(path.join(categoriesDir, "getting-started.json"), JSON.stringify({
     id: "getting-started", slug: "getting-started", name: "Getting started",
     intro: `Guides to getting started with ${siteName}.`,
@@ -93,7 +77,7 @@ export function createProject(options: CreateOptions): CreateProjectResult {
   }, null, 2) + "\n", "utf8");
 
   patchStandalonePaths(targetDir);
-  updatePackageJson(targetDir, options.dir);
+  updatePackageJson(targetDir, path.basename(targetDir).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "openblog-site");
 
   let installed = false;
   if (options.install) {
@@ -126,7 +110,7 @@ function updatePackageJson(targetDir: string, projectName: string): void {
 
 function printNextSteps(targetDir: string, installed: boolean): void {
   const relativeDir = path.relative(process.cwd(), targetDir) || ".";
-  const cdCommand = relativeDir === "." ? "# already in project directory" : `cd ${relativeDir}`;
+  const cdCommand = relativeDir === "." ? "# already in project directory" : `cd "${relativeDir}"`;
 
   console.log(`
 Success! Created OpenBlog project at ${targetDir}

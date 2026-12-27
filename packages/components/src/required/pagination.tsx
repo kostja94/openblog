@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BlogLink as Link } from "../blog-link";
 import { archivePagePath, type ArchivePagination } from "@openblog/core";
 import { obBorder, obHoverBorder, obMuted, obText } from "../tokens";
 
@@ -14,7 +14,7 @@ export function Pagination({ pagination, basePath }: { pagination: ArchivePagina
       {page > 1 ? <Link className={linkClass} href={archivePagePath(basePath, page - 1)} rel="prev" aria-label="Previous page">Previous</Link> : null}
       {pages.map((value, index) => <span className="inline-flex items-center gap-2" key={value}>
         {index > 0 && value - pages[index - 1]! > 1 ? <span aria-hidden="true" className={obMuted}>…</span> : null}
-        {value === page ? <span aria-current="page" aria-label={`Page ${value}`} className={`${linkClass} font-semibold bg-[var(--ob-color-surface)]`}>{value}</span>
+        {value === page ? <span aria-current="page" className={`${linkClass} font-semibold bg-[var(--ob-color-surface)]`}>{value}</span>
           : <Link className={linkClass} href={archivePagePath(basePath, value)} aria-label={`Page ${value}`}>{value}</Link>}
       </span>)}
       {page < pageCount ? <Link className={linkClass} href={archivePagePath(basePath, page + 1)} rel="next" aria-label="Next page">Next</Link> : null}

@@ -1,14 +1,14 @@
 # Deploy routing (subdomain rewrites)
 
-OpenBlog serves blog pages under the `/blog` App Router segment internally. In **subdomain** deploy mode, public URLs omit that prefix (`blog.yourproduct.com/post-slug` instead of `blog.yourproduct.com/blog/post-slug`). Edge routing rewrites incoming requests to the internal `/blog/*` paths.
+OpenBlog serves blog pages under the `/blog` App Router segment internally. In **subdomain** deploy mode, public URLs omit that prefix (`blog.yourproduct.com/post-slug` instead of `blog.yourproduct.com/blog/post-slug`). The Next.js proxy rewrites incoming requests to the internal `/blog/*` paths.
 
 ---
 
-## What `middleware.ts` does
+## What `proxy.ts` does
 
-File: [`src/middleware.ts`](../src/middleware.ts)
+File: [`src/proxy.ts`](../src/proxy.ts)
 
-When the resolved deployment mode is `subdomain`, the middleware rewrites public paths to internal routes. `next.config.ts` resolves the same config used by URL helpers and injects `OPENBLOG_DEPLOY_MODE` and `OPENBLOG_BLOG_BASE_PATH` at build time. Explicit `site.deployMode`/`site.blogBasePath` take priority over `DEPLOY_MODE`/`BLOG_BASE_PATH`; rebuild after changing these settings.
+When the resolved deployment mode is `subdomain`, the proxy rewrites public paths to internal routes. `next.config.ts` resolves the same config used by URL helpers and injects `OPENBLOG_DEPLOY_MODE` and `OPENBLOG_BLOG_BASE_PATH` at build time. Explicit `site.deployMode`/`site.blogBasePath` take priority over `DEPLOY_MODE`/`BLOG_BASE_PATH`; rebuild after changing these settings.
 
 | Public request | Internal rewrite |
 |----------------|------------------|
@@ -19,8 +19,10 @@ When the resolved deployment mode is `subdomain`, the middleware rewrites public
 | `/author/{slug}` | `/blog/author/{slug}` |
 | `/sitemap.xml` | `/blog/sitemap.xml` |
 | `/rss.xml` | `/blog/rss.xml` |
+| `/search.json` | `/blog/search.json` when search is enabled |
+| `/collections/{kind}/{id}` | `/blog/collections/{kind}/{id}` |
 
-Social images, sitemap and enabled RSS are handled before the static-extension check. Internal `/blog`, `/_next`, and `/api` segments pass through unchanged; the checks use segment boundaries, so article slugs such as `/blogging` and `/api-design` still work. Other file paths (e.g. `.ico`) pass through unchanged. Disabled RSS is not rewritten. Query strings are preserved.
+Social images, sitemap, enabled search and enabled RSS are handled before the static-extension check. Internal `/blog`, `/_next`, and `/api` segments pass through unchanged; the checks use segment boundaries, so article slugs such as `/blogging` and `/api-design` still work. Other file paths (e.g. `.ico`) pass through unchanged. Disabled RSS is not rewritten. Query strings are preserved.
 
 The `config.matcher` limits which requests hit this logic (static assets and favicon are excluded).
 
@@ -34,51 +36,17 @@ If the configured public base is different, for example `/journal` or `/blog/jou
 
 ---
 
-## Next.js 16+: `middleware.ts` → `proxy.ts`
+## Proxy compatibility
 
-Starting in **Next.js 16**, the `middleware` file convention is deprecated in favor of **`proxy`**:
+The Next.js 16 template uses `src/proxy.ts` and exports `proxy`. It runs on Node.js. For a host that already has a proxy, merge the rewrite rules and matcher into its existing entry point. Keep a single entry point.
 
-| Before (Next.js ≤15, still supported in 16+) | After (Next.js 16+ preferred) |
-|----------------------------------------------|-------------------------------|
-| `src/middleware.ts` | `src/proxy.ts` |
-| `export function middleware(request)` | `export function proxy(request)` |
-| `export const config` | `export const config` (unchanged) |
+When upgrading a Next.js 15 fork, rename `src/middleware.ts` and its named export after the framework upgrade. Remove explicit runtime settings from the proxy. Hosts staying on 15 should retain their middleware. For static exports, configure redirects and rewrites on the hosting platform.
 
-Next.js 16.3+ may show a build warning that the middleware convention is deprecated. The runtime behavior is the same; only the filename and export name change.
-
-**OpenBlog keeps `middleware.ts` in the template by default** so projects on Next.js 15 or earlier continue to work without changes. Both conventions are recognized by Next.js 16+ during the transition period — you do not need both files.
-
----
-
-## When to migrate to `proxy.ts`
-
-Migrate **only after** you upgrade your project to **Next.js 16+** and want to silence the deprecation warning.
-
-From the `templates/next` directory (or your forked copy of it):
-
-```bash
-npx @next/codemod@canary middleware-to-proxy .
-```
-
-The codemod renames `middleware.ts` → `proxy.ts` and renames the exported function. Review the diff before committing.
-
-**Do not migrate** if you are still on Next.js 15 or earlier — those versions only support `middleware.ts`.
-
----
-
-## Compatibility summary
-
-| Next.js version | File to use | Notes |
-|-----------------|-------------|-------|
-| ≤15 | `middleware.ts` only | `proxy.ts` is not supported |
-| 16+ | Either works | Deprecation warning with `middleware.ts`; prefer `proxy.ts` for new work |
-| OpenBlog template default | `middleware.ts` | Safe for all supported Next.js versions in the ecosystem |
-
-If you maintain a fork or downstream app, choose the file name that matches your Next.js version. No routing logic changes are required — only the filename and export name.
+See the [Next.js proxy reference](https://nextjs.org/docs/app/api-reference/file-conventions/proxy).
 
 ---
 
 ## Related docs
 
-- Subdomain integration checklist: [`integrations/patterns/subdomain.md`](../../../integrations/patterns/subdomain.md)
-- Deploy modes overview: [README — Deployment modes](../../../README.md#deployment-modes)
+- Subdomain integration checklist: [`integrations/patterns/subdomain.md`](https://github.com/kostja94/openblog/blob/main/integrations/patterns/subdomain.md)
+- Deploy modes overview: [README — Deployment modes](../README.md#deploy-modes)

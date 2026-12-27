@@ -1,6 +1,12 @@
 import { defineConfig } from "@openblog/core";
 
 const config = defineConfig({
+  i18n: process.env.OPENBLOG_LOCALES ? {
+    locales: process.env.OPENBLOG_LOCALES.split(",").map(tag => tag.trim()),
+    prefixDefault: process.env.OPENBLOG_PREFIX_DEFAULT === "1",
+  } : undefined,
+  siteId: process.env.OPENBLOG_SITE_ID,
+  discovery: { search: true, progress: true },
   site: {
     name: "Open Blog",
     tagline: "Open source CMS for blogs",
@@ -8,13 +14,11 @@ const config = defineConfig({
       "OpenBlog is an open-source, Git-based blog module for product websites — Markdown in Git, Agent Skills, and SEO built in.",
     github: "https://github.com/kostja94/openblog",
     locale: "en-US",
-    url: "https://openblog.ai",
+    url: process.env.SITE_URL || "https://openblog.ai",
   },
 
   chrome: {
     mode: "openblog-default",
-    siteUrl: "https://openblog.ai",
-    homeUrl: "https://openblog.ai",
     logo: "/brand/openblog-logo.svg",
     logoAlt: "Open Blog",
   },
@@ -34,7 +38,7 @@ const config = defineConfig({
   content: {
     adapter: "local-md",
     options: {
-      dir: "content/blog",
+      dir: process.env.OPENBLOG_CONTENT_DIR || "content/blog",
     },
   },
 

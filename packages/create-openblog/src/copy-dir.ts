@@ -15,29 +15,25 @@ export function copyDir(src: string, dest: string, options: CopyDirOptions = {})
   const excludeFiles = options.excludeFiles ?? DEFAULT_EXCLUDE_FILES;
   const excludeSuffixes = options.excludeSuffixes ?? [];
 
-  fs.cpSync(src, dest, {
-    recursive: true,
-    filter: (source) => {
-      const relative = path.relative(src, source);
-      if (!relative) {
-        return true;
-      }
+  // Traverse only included directories. Keep the synchronous scaffold API.
+  const relative = path.relative(src, dest);
+  if (!relative || (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep))) {
+    throw new Error("Cannot copy a scaffold into itself");
+  }
 
-      const segments = relative.split(path.sep);
-      if (segments.some((segment) => excludeDirs.has(segment))) {
-        return false;
+  function visit(from: string, to: string): void {
+    fs.mkdirSync(to, { recursive: true });
+    for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+      const name = entry.name;
+      if (excludeDirs.has(name) || excludeFiles.has(name) || excludeSuffixes.some((suffix) => name.endsWith(suffix))) {
+        continue;
       }
-
-      const base = path.basename(source);
-      if (excludeFiles.has(base)) {
-        return false;
-      }
-
-      if (excludeSuffixes.some((suffix) => base.endsWith(suffix))) {
-        return false;
-      }
-
-      return true;
-    },
-  });
+      const source = path.join(from, name);
+      const target = path.join(to, name);
+      if (entry.isDirectory()) visit(source, target);
+      else if (entry.isFile()) fs.copyFileSync(source, target);
+      else throw new Error("Unsupported scaffold entry: " + source);
+    }
+  }
+  visit(src, dest);
 }

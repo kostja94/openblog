@@ -12,11 +12,13 @@ The Next.js implementation ships blog list and article pages, taxonomy, RSS, sit
 
 **[Integrate OpenBlog into an existing product site →](./INTEGRATION.md)**
 
-Or try the standalone scaffold below.
+This checkout contains an **unreleased** build. Use the source commands below to test it. See [release notes and verification](./docs/releasing.md) for compatibility, migration and the package boundary.
 
 ---
 
 ## Quick start
+
+Use npm with Node.js 22.13+ on the 22.x line for the full examples. The supported Node range lives in [package.json](./package.json). Start in a checkout of the revision you want to evaluate. The default branch can differ from a local candidate.
 
 ### Add `/blog` to an existing product site
 
@@ -25,14 +27,20 @@ Use this path when you already have a homepage, SaaS product, or documentation s
 ```bash
 git clone https://github.com/kostja94/openblog.git
 cd openblog
-npm install
+npm ci
 npm run dev
 # http://localhost:3000/blog
 ```
 
 Then follow [INTEGRATION.md](./INTEGRATION.md) to choose a subdirectory, monorepo, or subdomain pattern and connect `openblog.config.ts`, site chrome, theme, and deployment variables.
 
-Optional brand draft:
+Inspect a local host without modifying it:
+
+```bash
+npm run create-openblog -- integrate ../your-product
+```
+
+To fetch a public site and draft brand settings instead:
 
 ```bash
 npm run integrate -- --site https://yourproduct.com
@@ -43,12 +51,14 @@ npm run integrate -- --site https://yourproduct.com
 ```bash
 git clone https://github.com/kostja94/openblog.git
 cd openblog
-npm run create-openblog -- my-blog
-cd my-blog
-npm install
+npm ci
+npm run create-openblog -- ../my-blog
+cd ../my-blog
 npm run dev
 # http://localhost:3000/blog
 ```
+
+The CLI installs the new project’s dependencies by default. Use `--no-install` to defer that step, then run `npm install` in the generated directory. Commit the resulting lockfile for future `npm ci` installs.
 
 Scaffold options and output structure are documented in [packages/create-openblog](./packages/create-openblog/README.md). Demo configuration uses `openblog.ai` as a placeholder domain, not a live service.
 
@@ -116,11 +126,9 @@ Categories, tags, authors, and RSS are individually configurable. See [features]
 
 Reverse-proxy and asset-prefix details live in [INTEGRATION.md](./INTEGRATION.md) and the [deployment routing guide](./templates/next/docs/DEPLOY-ROUTING.md).
 
-## Production evidence
+## Workflow and verification
 
-[Alignify](https://alignify.co) runs the Markdown + Git + Agent workflow in production and identifies OpenBlog as the reusable module for this path. Its public implementation walkthrough documents the evolution from WordPress and generated prototypes to an agent-maintained Git workflow: [How to build a blog without a CMS using AI](https://alignify.co/blog/how-to-build-a-blog-without-a-cms-using-ai).
-
-OpenBlog also draws on broader product-site work documented by Alignify across **100+ AI products and partners**. That number describes Alignify's service and research experience—not 100+ verified OpenBlog installations. See the published [customer stories and partner scope](https://alignify.co/customer-stories).
+For background on maintaining blog content through Git and agent-assisted review, see [Alignify’s workflow walkthrough](https://alignify.co/blog/how-to-build-a-blog-without-a-cms-using-ai). To verify this revision locally, follow the [release rehearsal](./docs/releasing.md#rehearse-without-publishing).
 
 Run `npm run check` for unit tests, agent contracts, lint, content/assets validation, production build, and built-output checks. `npm run check:full` also builds a fresh scaffold with default and disabled optional features; CI uses this full check. Generated standalone projects have their own `npm run check` for lint, validation, build, and output verification.
 
@@ -207,14 +215,18 @@ For site-wide SEO, GEO, keyword research, and growth work beyond the blog module
 
 Optional visual editing can be added through tools such as Tina or Decap while keeping Git as the content source of truth, but those systems are not bundled with OpenBlog.
 
+See [the deployment and migration guide](./templates/next/README.md#upgrades-and-locales) for the read-only doctor, legacy mapping, language builds and static hosting. Use `npm run --silent doctor -- --release` after setting your production origin.
+
+For local search, collection archives, Agent commands, host slots, shared content and optional SQLite, see [Discovery and extensions](./templates/next/README.md#discovery-and-extensions). The [configuration example](./templates/next/examples/extensions.ts) includes a captioned video article, a custom content type, a CTA and theme overrides.
+
 ## Development and verification
 
 ```bash
-npm install
-npm test
-npm run lint
-npm run validate:posts
-npm run build
+npm ci
+npm run release:check
+npm run check
+# Full release rehearsal, including a fresh standalone install
+npm run check:full
 ```
 
 The repository uses Next.js App Router, TypeScript, Markdown with YAML frontmatter parsed by `yaml`, Zod, Tailwind CSS, Vitest, and npm workspaces.

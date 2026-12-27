@@ -1,29 +1,26 @@
 {
   "name": "create-openblog",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "description": "Scaffold a new OpenBlog project from the official Next.js template",
   "bin": {
     "create-openblog": "./bin/create-openblog.js"
   },
   "scripts": {
     "create": "tsx src/index.ts",
+    "prepack": "tsx scripts/bundle-scaffold.ts",
     "bundle-scaffold": "tsx scripts/bundle-scaffold.ts"
   },
   "files": [
-    "bin",
-    "src",
+    "bin/create-openblog.js",
     "scaffold"
   ],
-  "prepublishOnly": "tsx scripts/bundle-scaffold.ts",
-  "dependencies": {
-    "tsx": "^4.21.0"
-  },
   "devDependencies": {
+    "tsx": "^4.21.0",
     "@types/node": "^20",
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=18"
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "license": "MIT",
   "repository": {

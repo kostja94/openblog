@@ -1,6 +1,6 @@
 {
   "name": "@openblog/core",
-  "version": "0.3.0",
+  "version": "0.6.0",
   "private": true,
   "main": "./src/index.ts",
   "types": "./src/index.ts",

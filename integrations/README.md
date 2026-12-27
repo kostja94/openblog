@@ -10,7 +10,7 @@ For the full decision tree and step-by-step guide, start at **[INTEGRATION.md](.
 |----------------|-----------|
 | [patterns/](./patterns/) — subdirectory, monorepo, subdomain, reverse proxy | [docs/theming.md](../docs/theming.md) — presets and `theme:sync` |
 | [chrome/](./chrome/) — brand manifest + `site-chrome` examples | [docs/theme-axes/](../docs/theme-axes/) — six design-axis references |
-| [chrome/.generated/](./chrome/.generated/) — `integrate` CLI output (gitignored) | [integrations/theme/.generated/](./theme/.generated/) — `theme:infer` output (gitignored) |
+| `chrome/.generated/` — `integrate` CLI output (gitignored) | `integrations/theme/.generated/` — `theme:infer` output (gitignored) |
 
 ## Contents
 
@@ -18,8 +18,8 @@ For the full decision tree and step-by-step guide, start at **[INTEGRATION.md](.
 |------|---------|
 | [patterns/](./patterns/) | Integration mode write-ups (subdirectory, monorepo, subdomain, reverse proxy) |
 | [chrome/](./chrome/) | Brand manifest + `site-chrome` examples |
-| [chrome/.generated/](./chrome/.generated/) | `npm run integrate` output (gitignored) |
-| [theme/.generated/](./theme/.generated/) | `npm run theme:infer` inference JSON (gitignored) |
+| `chrome/.generated/` | `npm run integrate` output (gitignored) |
+| `theme/.generated/` | `npm run theme:infer` inference JSON (gitignored) |
 
 ## Quick map
 

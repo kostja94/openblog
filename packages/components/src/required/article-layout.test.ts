@@ -171,3 +171,16 @@ describe("article composition", () => {
     expect(html).not.toContain("example.com");
   });
 });
+
+it("renders host slots, typed fields, video captions and reading progress together", () => {
+  const configWithType = { ...config, discovery: { progress: true },
+    contentTypes: { demo: { label: "Demo", fields: { model: "Model" } } } };
+  const html = renderToStaticMarkup(createElement(OpenBlogProvider, { config: configWithType,
+    children: createElement(ArticleLayout, { post: { ...post, kind: "demo", fields: { model: "A123" },
+      video: { src: "/demo.mp4", captions: "/demo.vtt", title: "Sample" } },
+      slots: { afterArticle: createElement("a", { href: "/register" }, "Join"), articleSidebar: "Host sidebar" },
+      pageUrl: "https://example.com/blog/article" }),
+  }));
+  for (const value of ["<progress", "/register", "Host sidebar", "A123", "/demo.vtt", "/blog/collections/kind/demo"])
+    expect(html).toContain(value);
+});

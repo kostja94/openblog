@@ -15,23 +15,16 @@ export function parseArgs(argv: string[]): CreateOptions {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
 
-    if (arg === "--dir" && argv[i + 1]) {
-      dir = argv[++i];
-      continue;
-    }
-
-    if (arg.startsWith("--dir=")) {
-      dir = arg.slice("--dir=".length);
-      continue;
-    }
-
-    if (arg === "--preset" && argv[i + 1]) {
-      preset = argv[++i];
-      continue;
-    }
-
-    if (arg.startsWith("--preset=")) {
-      preset = arg.slice("--preset=".length);
+    const flag = arg.split("=", 1)[0];
+    if (flag === "--dir" || flag === "--preset") {
+      const value = arg === flag ? argv[++i] : arg.slice(flag.length + 1);
+      if (!value?.trim() || value.startsWith("-")) throw new Error("Missing value for " + flag);
+      if (flag === "--dir") {
+        if (dir !== undefined) throw new Error("Provide only one project directory");
+        dir = value;
+      } else {
+        preset = value;
+      }
       continue;
     }
 
@@ -49,9 +42,8 @@ export function parseArgs(argv: string[]): CreateOptions {
       throw new Error(`Unknown flag: ${arg}`);
     }
 
-    if (!dir) {
-      dir = arg;
-    }
+    if (!arg.trim() || dir !== undefined) throw new Error("Provide only one project directory");
+    dir = arg;
   }
 
   return {
@@ -64,9 +56,12 @@ export function parseArgs(argv: string[]): CreateOptions {
 function printHelp(): void {
   console.log(`Usage: create-openblog [project-name] [options]
 
+  create-openblog integrate [host-directory]   Print a read-only integration plan
+
 Options:
   --dir <name>       Project folder name (default: arg or "${DEFAULT_DIR}")
   --preset <preset>  Theme preset (default: ${DEFAULT_PRESET})
+  -v, --version      Print the CLI release version
   --no-install       Skip npm install
   -h, --help         Show this help
 `);

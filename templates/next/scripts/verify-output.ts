@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import {
-  buildAuthorProfileJsonLd, buildBlogIndexJsonLd, buildBlogPostingJsonLd,
+  collections, searchDocuments, buildAuthorProfileJsonLd, buildBlogIndexJsonLd, buildBlogPostingJsonLd,
   buildCategoryCollectionJsonLd, buildFaqJsonLd, getPostSocialImage,
   buildBreadcrumbJsonLd, getArticleBreadcrumbItems,
   getArchivePagination, paginatePosts,
@@ -32,9 +32,22 @@ async function main() {
   Object.assign(process.env, { NODE_ENV: process.env.NODE_ENV ?? "production" });
   loadEnvConfig(process.cwd(), false);
   // Configuration must be imported after Next's production .env loading.
-  const { siteHelpers } = await import("../src/lib/openblog-config");
+  const { siteHelpers, config } = await import("../src/lib/openblog-config");
   const { getAllPosts, getBlogIndexData, getPostsByCategory, getPublishedAuthors, getPublishedCategories } = await import("../src/lib/posts");
   const posts = getAllPosts();
+  if (config.discovery?.search) {
+    const index = fs.readFileSync(path.join(outputRoot, "search.json.body"), "utf8");
+    assert.deepEqual(JSON.parse(index), searchDocuments(posts), "Search must match this edition's published snapshot");
+    console.log("Search index bytes:", Buffer.byteLength(index));
+  }
+  for (const group of collections(posts)) {
+    const html = readPage(group.path);
+    const schema = schemas(html).find(item => item["@type"] === "CollectionPage");
+    assert.equal(schema?.url, siteHelpers.absoluteUrl(siteHelpers.blogPath(group.path)));
+    const list = schema?.mainEntity as { itemListElement: { url: string }[] };
+    assert.deepEqual(list.itemListElement.map(item => item.url),
+      group.posts.map(post => siteHelpers.absoluteUrl(siteHelpers.postPath(post.slug))));
+  }
   for (const post of posts) {
     const html = readPage(post.slug);
     checkSchema(html, buildBlogPostingJsonLd(post, siteHelpers), "BlogPosting", post.slug);

@@ -5,6 +5,7 @@ export default async function BlogLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (process.env.OPENBLOG_EMBEDDED === "1") return <>{children}</>;
   const { Header, Footer } = await resolveBlogChrome();
 
   return (

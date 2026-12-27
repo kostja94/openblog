@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BlogLink as Link } from "../blog-link";
 
 import { obHoverText, obMuted, obText } from "../tokens";
 

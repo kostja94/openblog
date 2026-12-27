@@ -1,1 +1,3 @@
 @import "./theme.generated.css";
+
+:root { --font-inter: Inter, system-ui, sans-serif; }

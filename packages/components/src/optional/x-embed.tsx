@@ -113,6 +113,7 @@ export function XEmbed({ url }: XEmbedProps) {
       ref={containerRef}
       className="my-6"
       aria-busy={loaded ? undefined : true}
+      role="group"
       aria-label="Embedded X post"
     >
       <blockquote className="twitter-tweet" data-dnt="true">

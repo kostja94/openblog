@@ -1,20 +1,7 @@
-import {
-  createContentService,
-  createLocalMdAdapter,
-  resolveContentDir,
-} from "@openblog/content/local-md";
-import { resolveFeatures } from "@openblog/core";
+import { createEditions } from "@openblog/content/local-md";
+import { config, sourceConfig } from "@/lib/openblog-config";
 
-import { config } from "@/lib/openblog-config";
-
-export const CONTENT_DIR = resolveContentDir(
-  process.cwd(),
-  config.content.options.dir,
-);
-
-export const content = createContentService(
-  createLocalMdAdapter({
-    contentDir: CONTENT_DIR,
-    features: resolveFeatures(config),
-  }),
-);
+export const catalog = createEditions(sourceConfig, process.cwd(), process.env.NODE_ENV !== "development");
+const current = catalog.editions.find(entry => entry.locale === config.site.locale)!;
+export const CONTENT_DIR = current.contentDir;
+export const content = current.content;

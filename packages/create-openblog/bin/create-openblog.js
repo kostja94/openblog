@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-require("tsx/cjs");
-require("../src/index.ts");
+if (require("node:fs").existsSync(require("node:path").join(__dirname, "../src/index.ts"))) {
+  require("tsx/cjs");
+  require("../src/index.ts");
+} else {
+  import("../scaffold/cli/index.js");
+}

@@ -163,6 +163,7 @@ export function MarkdownContent({ content, className, headingPrefix = "", headin
       pre: ({ children, className, node: _node, ...props }: React.ComponentPropsWithoutRef<"pre"> & { node?: Element }) => (
         <pre
           tabIndex={0}
+          role="group"
           aria-label="Code block"
           className={cn(
             "my-6 max-w-full overflow-x-auto whitespace-pre rounded-xl border p-4 text-sm leading-6 [overflow-wrap:normal] [&>code]:block [&>code]:min-w-full [&>code]:w-max [&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit",

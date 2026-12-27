@@ -8,7 +8,7 @@ export default defineConfig({
       "packages/content/**/*.test.ts",
       "packages/components/src/**/*.test.ts",
       "templates/next/src/lib/cover-assets.test.ts",
-      "templates/next/src/middleware.test.ts",
+      "templates/next/src/proxy.test.ts",
       "templates/next/src/chrome/**/*.test.ts",
     ],
   },

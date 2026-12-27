@@ -20,14 +20,14 @@ When someone opens this repo **without a clear task**, **ask which path applies*
 
 > OpenBlog has two common paths:  
 > 1. **Existing product site** → integrate `/blog` via [INTEGRATION.md](./INTEGRATION.md) (recommended)  
-> 2. **Try it first** → clone the repo, then `npm run create-openblog -- my-blog` (or `npm install && npm run dev` for a quick demo)
+> 2. **Try it first** → clone the repo, then `npm ci && npm run create-openblog -- ../my-blog` (or `npm ci && npm run dev` for a quick demo)
 > Which applies to you? If you have a product site URL, share it.
 
 Do **not** default to `create-openblog` if they mention an existing website, product URL, chrome, or navbar alignment.
 
 **Contributions:** Upstream PRs to this repo are **enterprise-only** (design-token or component/platform partners). Do not encourage individual users to open PRs — point them to [INTEGRATION.md](./INTEGRATION.md), Issues, or [CONTRIBUTING.md](./CONTRIBUTING.md) for enterprise partnership inquiries.
 
-## Architecture (v0.2)
+## Architecture
 
 Layers are decoupled under `packages/`. Users customize via **`openblog.config.ts`** at repo root.
 
@@ -45,11 +45,13 @@ Layers are decoupled under `packages/`. Users customize via **`openblog.config.t
 ## Scope
 
 - **In scope:** `openblog.config.ts`, `templates/next/content/blog/*.md`, `templates/next/src/chrome/`, blog routes
-- **Out of scope (v0):** marketing landing pages, video posts, database CMS, scraping navbar from URLs
+- **Out of scope (v0):** marketing landing pages, hosted database administration, scraping navbar from URLs
 
 ## Content root
 
 - Posts: `templates/next/content/blog/{slug}.md` (default; see `content.options.dir` in config)
+- For i18n append the exact locale directory before the filename. Honor `OPENBLOG_CONTENT_DIR` and `OPENBLOG_SITE_ID`. Omitted `sites` shares an article with all builds. Keep nonpublic material out of public assets.
+- See [Discovery and extensions](./templates/next/README.md#discovery-and-extensions) for collections, typed fields, video with captions, CLI preview and search. Run `npm run --silent blog -- audit` before publishing.
 - Filename must match frontmatter `slug` (kebab-case)
 - Article slugs `page`, `category`, and `author` are reserved for navigation routes.
 
@@ -187,7 +189,7 @@ npm run theme:sync   # writes templates/next/src/app/theme.generated.css
 ## Commands
 
 ```bash
-npm install          # from repo root (workspaces)
+npm ci               # from repo root (workspaces)
 npm run dev          # http://localhost:3000/blog
 npm run validate:posts
 npm run theme:sync

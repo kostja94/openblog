@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { toMeta } from "@openblog/content";
 import { notFound } from "next/navigation";
 
 import { ArticleLayout, JsonLd } from "@openblog/components";
@@ -12,6 +13,9 @@ import {
   getArticleBreadcrumbItems,
 } from "@/lib/schema";
 import { getAdjacentPosts, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/posts";
+
+import { articleSlots } from "@/lib/article-slots";
+import { catalog } from "@/lib/content";
 
 const features = resolveFeatures(config);
 
@@ -40,7 +44,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.description,
-    alternates: { canonical },
+    alternates: { canonical, languages: catalog.languages(post) },
     openGraph: {
       title: post.title,
       description: post.description,
@@ -68,10 +72,11 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
+  const languages = catalog.languages(post);
   const pageUrl = absoluteUrl(postPath(post.slug));
   const optional = resolveOptionalComponents(config);
   const relatedPosts = optional.relatedPosts ? getRelatedPosts(post) : [];
-  const latestPosts = optional.latestPosts ? getAllPosts().filter((item) => item.slug !== slug).slice(0, 3) : [];
+  const latestPosts = optional.latestPosts ? getAllPosts().filter((item) => item.slug !== slug).slice(0, 3).map(toMeta) : [];
   const adjacentPosts = optional.prevNext ? getAdjacentPosts(slug) : { prev: null, next: null };
   const faqSchema = buildFaqJsonLd(post, siteHelpers);
   const breadcrumbs = getArticleBreadcrumbItems(
@@ -88,9 +93,18 @@ export default async function BlogPostPage({ params }: PageProps) {
           ...(faqSchema ? [faqSchema] : []),
         ]}
       />
+      {languages && <nav aria-label="Languages" className="flex justify-center gap-4 py-3">
+        {Object.entries(languages).map(([locale, url]) => (
+          <a key={locale} lang={locale} hrefLang={locale} href={url}
+            aria-current={locale === post.locale ? "page" : undefined}>{locale}</a>
+        ))}
+      </nav>}
       <ArticleLayout
         post={post}
         pageUrl={pageUrl}
+        slots={articleSlots(post)}
+        seriesPosts={post.series ? getAllPosts().filter(item => item.series?.id === post.series?.id)
+          .sort((a, b) => a.series!.order - b.series!.order).map(toMeta) : []}
         relatedPosts={relatedPosts}
         latestPosts={latestPosts}
         adjacentPosts={adjacentPosts}

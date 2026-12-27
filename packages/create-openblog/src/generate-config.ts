@@ -15,6 +15,8 @@ export function generateOpenBlogConfig(options: {
   return `import { defineConfig } from "@openblog/core";
 
 const config = defineConfig({
+  siteId: process.env.OPENBLOG_SITE_ID,
+  discovery: { search: true, progress: true },
   site: {
     name: ${JSON.stringify(siteName)},
     tagline: "A Git-based blog powered by OpenBlog",
@@ -38,7 +40,7 @@ const config = defineConfig({
   content: {
     adapter: "local-md",
     options: {
-      dir: "content/blog",
+      dir: process.env.OPENBLOG_CONTENT_DIR || "content/blog",
     },
   },
 

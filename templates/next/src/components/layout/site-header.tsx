@@ -1,43 +1,10 @@
-"use client";
-
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { BlogLink as Link } from "@openblog/components";
+import { NavLink } from "./nav-link";
 
 import { chromeBrand } from "@/chrome/brand";
-import { headerLinks, type SiteNavLink } from "@/chrome/site-chrome";
+import { headerLinks } from "@/chrome/site-chrome";
 import { blogPath } from "@/config/site";
-import { cn } from "@/lib/utils";
-
-function NavLink({ link }: { link: SiteNavLink }) {
-  const pathname = usePathname();
-  const href = link.href.startsWith("http") ? link.href : link.href;
-  const isActive =
-    link.match === "blog"
-      ? pathname.startsWith(blogPath()) || pathname === blogPath()
-      : link.match === "exact"
-        ? pathname === href
-        : false;
-
-  const className = cn(
-    "text-sm font-medium text-[var(--ob-color-muted)] transition hover:text-[var(--ob-color-text)]",
-    isActive && "text-[var(--ob-color-text)]",
-  );
-
-  if (link.external || link.href.startsWith("http")) {
-    return (
-      <a href={link.href} className={className} target="_blank" rel="noreferrer">
-        {link.label}
-      </a>
-    );
-  }
-
-  return (
-    <Link href={link.href} className={className}>
-      {link.label}
-    </Link>
-  );
-}
 
 function SiteLogo() {
   const { logo, logoAlt, homeUrl } = chromeBrand;
@@ -81,7 +48,7 @@ export function SiteHeader() {
         <SiteLogo />
         <nav className="flex flex-wrap items-center gap-5">
           {headerLinks.map((link) => (
-            <NavLink key={link.label} link={link} />
+            <NavLink key={link.label} link={link} base={blogPath()} />
           ))}
         </nav>
       </div>

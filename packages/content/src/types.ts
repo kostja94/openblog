@@ -13,7 +13,8 @@ export function toMeta(post: Post): PostMeta {
 
 export function getBlogIndexData(adapter: ContentAdapter, page = 1): BlogIndexData {
   const posts = adapter.listPosts().map(toMeta);
-  const featured = page === 1 ? posts[0] ?? null : null;
+  posts.sort((a, b) => (a.pin ?? Infinity) - (b.pin ?? Infinity));
+  const featured = page === 1 ? posts.find(p => p.featured) ?? posts[0] ?? null : null;
   const { posts: latest, pagination } = paginatePosts(posts, page);
   const byCategory: Record<string, PostMeta[]> = Object.create(null);
   const categoryNames = new Map<string, string>();
@@ -87,7 +88,9 @@ export function getRelatedPosts(
     .map(toMeta)
     .filter((candidate) => candidate.slug !== post.slug)
     .map((candidate) => {
-      let score = 0;
+      const manual = post.related?.indexOf(candidate.slug) ?? -1;
+      const shared = post.topics?.filter(id => candidate.topics?.includes(id)).length ?? 0;
+      let score = (post.series && post.series.id === candidate.series?.id ? 30 : 0) + shared * 15;
       if (
         getPostCategories(post, true).some((category) => getPostCategories(candidate, true).some((item) => item.id === category.id))
       ) {
@@ -98,10 +101,11 @@ export function getRelatedPosts(
           score += 1;
         }
       }
-      return { candidate, score };
+      return { candidate, score: manual >= 0 ? Infinity : score, manual };
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => {
+      if (a.manual >= 0 && b.manual >= 0) return a.manual - b.manual;
       if (b.score !== a.score) {
         return b.score - a.score;
       }

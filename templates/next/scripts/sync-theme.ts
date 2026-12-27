@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
 
-import { resolveThemeConfig } from "@openblog/core";
+import { resolveThemeConfig, themeDeclarations } from "@openblog/core";
 import { getThemeStylesheet } from "@openblog/themes";
 
 const templateRoot = path.resolve(__dirname, "..");
@@ -55,6 +55,7 @@ async function main() {
         ? "dark"
         : "light";
 
+  const overrides = themeDeclarations(resolved.overrides);
   const css = `@import "tailwindcss";
 @import "${importPath}";
 @source "${componentSource}";
@@ -67,7 +68,7 @@ async function main() {
 }
 
 html.${colorModeClass} {
-  /* hook for preset-specific system/dark variants */
+  ${overrides ? overrides.trimStart() : "/* hook for preset-specific system/dark variants */"}
 }
 `;
 

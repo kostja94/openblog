@@ -99,7 +99,7 @@ Forking for internal use is always allowed. **Merging back** to this repo follow
 Day-to-day development of OpenBlog is maintained by the project owner and invited maintainers only. Local development:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

@@ -21,5 +21,6 @@ export function resolveOpenBlogRepoRootFrom(packageRoot: string): string {
 
 export function resolveOpenBlogRepoRoot(): string {
   const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  if (path.basename(packageRoot) === "scaffold") return packageRoot;
   return resolveOpenBlogRepoRootFrom(packageRoot);
 }

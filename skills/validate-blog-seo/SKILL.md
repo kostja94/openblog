@@ -13,6 +13,8 @@ description: Blog module SEO validation only — frontmatter, canonical URLs, in
 - [ ] `slug` is kebab-case and matches filename
 - [ ] `draft: false` for publish-ready posts
 - [ ] Canonical URL has **no trailing slash**
+- [ ] `npm run --silent blog -- audit` reports no broken links. Review orphan articles for relevant editorial links. Use `--strict` only when every post must have an incoming Markdown link.
+- [ ] Check published series order, custom fields, visible FAQ, translated links and per-site search output. Confirm private drafts and other sites are absent.
 - [ ] Internal links resolve to existing slugs
 - [ ] Title is unique among published posts
 - [ ] `npm run validate:posts` passes
@@ -20,8 +22,7 @@ description: Blog module SEO validation only — frontmatter, canonical URLs, in
 
 ## Canonical format
 
-- Standalone / subdirectory: `https://{SITE_URL}/blog/{slug}`
-- Subdomain: `https://{SITE_URL}/{slug}`
+Read `npm run --silent doctor` for the resolved site origin and article URLs. Check `siteHelpers.absoluteUrl(siteHelpers.postPath(slug))` for each edition, including custom paths and subdomains.
 
 ## Commands
 

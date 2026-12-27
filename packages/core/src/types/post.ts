@@ -11,7 +11,25 @@ export const articleTypeSchema = z.enum(Object.keys(ARTICLE_TYPE_LABELS) as [Art
 const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
   .refine((value) => { const date = new Date(`${value}T00:00:00Z`); return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value; }, "use a real calendar date");
 
+const key = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Expected a kebab-case ID");
+const keys = z.array(key).min(1).refine(ids => new Set(ids).size === ids.length, "Duplicate ID");
+const media = z.string().refine(value => {
+  if (/[\s\\\u0000-\u001f]/.test(value)) return false;
+  if (/^\/(?!\/)/.test(value)) return true;
+  try { return new URL(value).protocol === "https:"; } catch { return false; }
+}, "Use an HTTPS or root-relative media URL");
+
 export const postFrontmatterBaseSchema = z.object({
+  featured: z.boolean().optional(),
+  pin: z.number().int().positive().optional(),
+  topics: keys.optional(),
+  series: z.object({ id: key, order: z.number().int().positive() }).strict().optional(),
+  related: keys.optional(),
+  sites: keys.optional(),
+  kind: key.optional(),
+  fields: z.record(key, z.string().trim().min(1)).optional(),
+  video: z.object({ src: media, captions: media, poster: media.optional(), title: z.string().trim().min(1) }).strict().optional(),
+  translationKey: z.string().trim().min(1).optional(),
   title: z.string().trim().min(1),
   description: z.string().trim().min(80).max(320),
   /** Reader-facing introduction, independent of the SEO description. */
@@ -77,7 +95,9 @@ export function validatePostFrontmatter(data: unknown, features: ResolvedFeature
   return createPostFrontmatterSchema(features).safeParse(data);
 }
 
-export interface PostMeta {
+export interface PostMeta extends Pick<PostFrontmatter, "featured" | "pin" | "topics" | "series" | "related" | "kind" | "fields" | "video"> {
+  locale?: string;
+  translationKey?: string;
   slug: string;
   title: string;
   description: string;

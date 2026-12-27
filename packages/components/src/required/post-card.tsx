@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BlogLink as Link } from "../blog-link";
 
 import {
   ARTICLE_TYPE_LABELS, formatPostDate,

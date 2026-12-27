@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { checkArchive } from "./check-archive";
 import { spawn, spawnSync } from "child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -7,7 +8,15 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-import { createProject } from "../packages/create-openblog/src/create-project.js";
+const cleanEnv = () => {
+  const env: NodeJS.ProcessEnv = { ...process.env, CI: "true", NEXT_TELEMETRY_DISABLED: "1" };
+  for (const key of Object.keys(env)) {
+    if (/^(OPENBLOG_(?!SMOKE_PREVIEW)|SITE_URL$|DEPLOY_MODE$|BLOG_BASE_PATH$|ASSET_PREFIX$|NODE_PATH$)/i.test(key)) delete env[key];
+    if (key.toLowerCase() === "path") env[key] = env[key]?.split(path.delimiter)
+      .filter(dir => !/[\\/]node_modules[\\/]\.bin[\\/]?$/i.test(dir)).join(path.delimiter);
+  }
+  return env;
+};
 
 function patchFeaturesAllFalse(configPath: string): void {
   let source = fs.readFileSync(configPath, "utf8");
@@ -67,14 +76,8 @@ It verifies the standalone build with optional features disabled.
 }
 
 function runCommand(cwd: string, command: string, args: string[]): void {
-  const env: NodeJS.ProcessEnv = { ...process.env, CI: "true" };
-  for (const key of ["SITE_URL", "DEPLOY_MODE", "BLOG_BASE_PATH", "ASSET_PREFIX"]) delete env[key];
-  const result = spawnSync(command, args, {
-    cwd,
-    stdio: "inherit",
-    shell: process.platform === "win32",
-    env,
-  });
+  const nodeArgs = command === "npm" ? [process.env.npm_execpath!, ...args] : args;
+  const result = spawnSync(process.execPath, nodeArgs, { cwd, stdio: "inherit", env: cleanEnv() });
 
   if (result.status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed in ${cwd}`);
@@ -89,8 +92,7 @@ async function checkHttp(targetDir: string, subdomain: boolean, disabled = false
   if (!address || typeof address === "string") throw new Error("Cannot reserve HTTP test port");
   const port = address.port;
   await new Promise<void>((resolve, reject) => reservation.close((error) => error ? reject(error) : resolve()));
-  const env = { ...process.env };
-  for (const key of ["SITE_URL", "DEPLOY_MODE", "BLOG_BASE_PATH", "ASSET_PREFIX"]) delete env[key];
+  const env = cleanEnv();
   const server = spawn(process.execPath, [path.join(targetDir, "node_modules/next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: targetDir, env, stdio: ["ignore", "pipe", "pipe"] });
   let logs = "";
   server.stdout?.on("data", (chunk) => { logs += chunk; });
@@ -107,6 +109,9 @@ async function checkHttp(targetDir: string, subdomain: boolean, disabled = false
     }
     if (!ready) throw new Error(`Preview did not become ready: ${logs}`);
     const base = subdomain ? "" : "/blog";
+    const search = await request(base + "/search.json");
+    if (search.status !== 200 || (await search.json()).length !== (disabled ? 1 : 13))
+      throw new Error("Unexpected search index");
     const routes = disabled ? ["/smoke-test", "/sitemap.xml"] : [`${base}/blogging`, `${base}/api-design`, `${base}/sitemap.xml`, `${base}/rss.xml`, `${base}/hello-world/og.png`, `${base}/page/2`];
     for (const route of routes) {
       const response = await request(route);
@@ -135,18 +140,32 @@ async function checkHttp(targetDir: string, subdomain: boolean, disabled = false
 
 async function main(): Promise<void> {
   const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), "openblog-scaffold-smoke-"));
-  const projectName = "smoke-blog";
-  const previousCwd = process.cwd();
-
+  const repo = process.cwd();
+  const consumer = path.join(parentDir, "consumer");
+  const targetDir = path.join(parentDir, "中文 路径", "smoke-blog");
   try {
-    process.chdir(parentDir);
-    const { targetDir } = createProject({
-      dir: projectName,
-      preset: "vercel-geist",
-      install: false,
-    });
-
-    runCommand(targetDir, "npm", ["install"]);
+    const version = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8")).version;
+    const archive = path.join(parentDir, "create-openblog-" + version + ".tgz");
+    const packed = spawnSync(process.execPath, [process.env.npm_execpath!, "pack", "--workspace=create-openblog",
+      "--pack-destination", parentDir, "--loglevel=error"], { cwd: repo, stdio: "inherit" });
+    if (packed.status !== 0 || !fs.existsSync(archive)) throw new Error("Unable to pack the CLI");
+    fs.mkdirSync(consumer);
+    fs.writeFileSync(path.join(consumer, "package.json"), '{"private":true}');
+    runCommand(consumer, "npm", ["install", "--offline", "--no-fund", "--no-audit", archive]);
+    const installed = path.join(consumer, "node_modules/create-openblog");
+    checkArchive(consumer, archive, "workspace");
+    const bin = path.join(installed, "bin/create-openblog.js");
+    runCommand(consumer, "node", [bin, targetDir]);
+    const lock = JSON.parse(fs.readFileSync(path.join(targetDir, "package-lock.json"), "utf8"));
+    if (lock.version !== version) throw new Error("Generated version mismatch");
+    for (const name of ["components", "content", "core", "themes"]) {
+      const link = lock.packages["node_modules/@openblog/" + name];
+      if (!link?.link || link.resolved !== "packages/" + name) throw new Error("External workspace: " + name);
+    }
+    runCommand(targetDir, "npm", ["ci", "--no-audit", "--no-fund"]);
+    runCommand(targetDir, "npm", ["run", "--silent", "blog", "--", "list"]);
+    runCommand(targetDir, "npm", ["run", "--silent", "blog", "--", "audit"]);
+    runCommand(targetDir, "npm", ["run", "--silent", "doctor"]);
     const samplePath = path.join(targetDir, "content/blog/hello-world.md");
     const sample = fs.readFileSync(samplePath, "utf8") + '\n\n![Architecture](/images/openblog-cover.svg)\n\n[FAQ](#faq)\n\n[Next steps](#next-steps)\n\n[Other article](/blog/pagination-1#content-next-steps)\n';
     fs.writeFileSync(samplePath, sample, "utf8");
@@ -184,11 +203,6 @@ async function main(): Promise<void> {
     if (Object.keys(routes).some((route) => route.includes("/tag/"))) {
       throw new Error("Tag archive routes must not be generated");
     }
-    // Optional local review mode keeps the real, multi-page build for browser QA.
-    if (process.env.OPENBLOG_SMOKE_PREVIEW === "true") {
-      console.log(`Preview project retained at ${targetDir}`);
-      return;
-    }
     await checkHttp(targetDir, false);
 
     // Config takes priority over a deliberately conflicting deployment environment.
@@ -220,8 +234,8 @@ async function main(): Promise<void> {
 
     console.log("\n✓ Scaffold smoke test passed\n");
   } finally {
-    process.chdir(previousCwd);
-    if (process.env.OPENBLOG_SMOKE_PREVIEW !== "true") fs.rmSync(parentDir, { recursive: true, force: true });
+    if (process.env.OPENBLOG_SMOKE_PREVIEW === "true") console.log("Preview project retained at " + targetDir);
+    else fs.rmSync(parentDir, { recursive: true, force: true });
   }
 }
 

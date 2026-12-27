@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BlogLink as Link } from "../blog-link";
 
 import type { BlogIndexData } from "@openblog/core";
 
@@ -16,7 +16,7 @@ import { FeaturedPost } from "./featured-post";
 import { PostCard } from "./post-card";
 import { Pagination } from "./pagination";
 
-export function BlogIndex({ data }: { data: BlogIndexData }) {
+export function BlogIndex({ data, discovery }: { data: BlogIndexData; discovery?: React.ReactNode }) {
   const { config, features } = useOpenBlog();
   const site = useSiteHelpers();
 
@@ -34,6 +34,7 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
         </p>
       </header>
 
+      {discovery}
       {data.featured ? <FeaturedPost post={data.featured} /> : null}
 
       <section>

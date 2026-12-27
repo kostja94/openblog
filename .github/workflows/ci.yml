@@ -2,28 +2,57 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'candidate/**']
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    outputs:
+      linux: ${{ steps.receipt.outputs.Linux }}
+      windows: ${{ steps.receipt.outputs.Windows }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - run: npm ci
-
-      # npm ci skips platform optional deps when lockfile was generated on another OS (npm/cli#4828)
-      - name: Install Linux native bindings for Tailwind CSS
+      - run: npm ci --include=optional
+      - id: verify
+        run: npm run check:full
+      - run: npm run example:sqlite
+      - id: receipt
+        name: Verify both packages and record candidate
+        env:
+          STAGED: ${{ steps.verify.outputs.staged }}
+          WORKSPACE: ${{ steps.verify.outputs.workspace }}
+        shell: bash
         run: |
-          npm install --no-save --include=optional \
-            lightningcss-linux-x64-gnu@1.32.0 \
-            @tailwindcss/oxide-linux-x64-gnu@4.3.3 \
-            --workspace=openblog-template
+          set -eu
+          git diff --exit-code -- package-lock.json
+          test -n "$WORKSPACE" && test "$STAGED" = "$WORKSPACE" || exit 1
+          version=$(node -p "require('./package.json').version")
+          echo "$RUNNER_OS=$WORKSPACE" >> "$GITHUB_OUTPUT"
+          echo "$RUNNER_OS / $GITHUB_SHA / create-openblog-$version.tgz / $WORKSPACE" >> "$GITHUB_STEP_SUMMARY"
 
-      - run: npm run check:full
+  compare-packages:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require identical Linux and Windows tarballs
+        env:
+          LINUX: ${{ needs.build-and-test.outputs.linux }}
+          WINDOWS: ${{ needs.build-and-test.outputs.windows }}
+        run: |
+          test -n "$LINUX"
+          test "$LINUX" = "$WINDOWS"

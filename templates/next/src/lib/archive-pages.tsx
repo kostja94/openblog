@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlogIndex, BlogShell, CategoryArchive, JsonLd } from "@openblog/components";
-import { archivePagePath, buildBlogIndexJsonLd, buildCategoryCollectionJsonLd, getArchivePagination, paginatePosts, resolveFeatures } from "@openblog/core";
+import { ArticleSearch, BlogLink, BlogIndex, BlogShell, CategoryArchive, JsonLd } from "@openblog/components";
+import { collections, archivePagePath, buildBlogIndexJsonLd, buildCategoryCollectionJsonLd, getArchivePagination, paginatePosts, resolveFeatures } from "@openblog/core";
 import { absoluteUrl, blogPath, categoryPath, site } from "@/config/site";
 import { config, siteHelpers } from "@/lib/openblog-config";
 import { getAllPosts, getBlogIndexData, getPostsByCategory, getPublishedCategories } from "@/lib/posts";
@@ -18,7 +18,16 @@ export function blogArchiveMetadata(page = 1): Metadata {
 export function BlogArchivePage({ page = 1 }: { page?: number }) {
   if (page > getArchivePagination(getAllPosts().length).pageCount) notFound();
   const data = getBlogIndexData(page);
-  return <BlogShell className="py-10 lg:py-14"><BlogIndex data={data} /><JsonLd data={buildBlogIndexJsonLd(data, siteHelpers)} /></BlogShell>;
+  const groups = collections(getAllPosts());
+  return <BlogShell className="py-10 lg:py-14"><BlogIndex data={data} discovery={<>
+    {config.discovery?.search && <ArticleSearch />}
+    {groups.length > 0 && <nav aria-label="Collections" className="flex flex-wrap gap-3">
+      {groups.map(group => <BlogLink key={group.path} href={blogPath(group.path)}
+        className="rounded-full border border-[var(--ob-color-border)] px-4 py-2 text-sm hover:underline">
+        {group.kind === "kind" ? config.contentTypes?.[group.id]?.label : group.kind + " · " + group.id} ({group.posts.length})
+      </BlogLink>)}
+    </nav>}
+  </>} /><JsonLd data={buildBlogIndexJsonLd(data, siteHelpers)} /></BlogShell>;
 }
 
 function getCategoryArchive(slug: string, page: number) {
