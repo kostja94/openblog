@@ -18,11 +18,29 @@ Choose the reader task and placement before preparing an asset. Check the instal
 
 Check the source, parsed content and rendered edition separately. Compare the heading, body text and link after the media with the draft. Test the unavailable state as well as normal loading. If a fallback loses essential meaning, return the placement decision to the author before publication.
 
+### Authoring figures and X posts
+
+For a dense image such as a market map, keep a searchable list of groups in the article. Link the figure to a readable original when the column is too narrow. Replace the example paths with published assets.
+
+```markdown
+[![Review tools grouped by task](/media/review.webp "Groups reflect workflow, without ranking.")](/media/review-full.png)
+```
+
+The image description identifies the content. The optional title supplies the visible caption for a standalone figure. Keep any claim that depends on a particular detail in nearby prose. Check the original link and caption in the selected theme.
+
+For a citation, link the source within a sentence. To request an embed, put the public status URL alone in a paragraph with blank lines on both sides. Keep the author, date, observation and limitations in separate prose. Use the actual post ID and verify quoted replies independently. Never paste a provider script into the article.
+
+With embedding disabled, expect a link. When enabled, check the actual post after widgets.js runs. The initial link reads “Loading post from X…”. Script failure and the no-script fallback provide “View post on X”. A loaded script does not guarantee a visible post. If an essential observation would be lost, keep a descriptive inline source link in the surrounding prose and ask the author to reassess inaccessible evidence. Verify the next paragraph and heading in every language.
+
 ### Media integration progress
 
 In the OpenBlog source repository, the [contract index](./component-model.md) describes implemented page and component contracts. Maintain the [manifest](https://github.com/kostja94/openblog/blob/main/integrations/agent-contracts.json) only for verified implementations. Regenerate the index with `npm run contracts:generate` after mapping changes and verify with `npm run contracts:check`. Neither an existing HTML element nor a catalog entry proves conformance.
 
-- First, verify standalone and inline figures, linked originals and preservation of adjacent content with external sources blocked.
+3A covers authoring and review guidance. The following work remains pending.
+
+- 3B Expand integrity checks for inline and linked images, consecutive posts, surrounding paragraphs and headings.
+- 3C Evaluate original-image navigation and recovery when the widget loads without displaying a post. Verify both disabled and blocked states before changing components.
+- 3D Pilot with authorized posts in the installed theme. Record edition, placement, observed output and any substitute. Return content issues to authors and reproducible rendering issues to maintainers.
 - Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.
 
 Keep each host's implementation gaps in its existing project record. These priorities do not enable new block types.
@@ -160,4 +178,4 @@ Author profiles are maintained in `content/authors/{id}.json` (beside the config
 
 These flags select OpenBlog implementations; they do not redefine the component concepts. For component responsibilities or new component construction, follow the linked Bricks contracts in the generated [Agent contract implementation map](./component-model.md).
 
-Example — `xEmbed`: when `true`, a standalone X/Twitter status URL line in Markdown renders as an official widgets.js embed; on failure, a fallback “View post on X” link appears. Default `false`. See [AGENTS.md](../AGENTS.md#x-twitter-embeds).
+For `xEmbed` authoring and fallback checks see [article media handoff](#article-media-handoff) and [AGENTS.md](../AGENTS.md#x-twitter-embeds).

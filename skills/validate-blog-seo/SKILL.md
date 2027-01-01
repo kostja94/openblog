@@ -20,7 +20,7 @@ description: Blog module SEO validation only — frontmatter, canonical URLs, in
 - [ ] `npm run validate:posts` passes
 - [ ] `npm run build` succeeds
 
-- [ ] For articles with media, follow the [article media handoff](https://github.com/kostja94/openblog/blob/main/docs/features.md#article-media-handoff). Compare each requested placement and the following paragraph with the rendered edition. Treat remote availability, caption playback and blocked embeds as separate checks. Report any untested state.
+- [ ] For articles with media, follow the [article media handoff](https://github.com/kostja94/openblog/blob/main/docs/features.md#article-media-handoff). Compare each requested placement and the following paragraph with the rendered edition. Treat remote availability, caption playback and blocked embeds as separate checks. Report any untested state. Check the figure against the original at narrow width. For X, verify the post ID, adjacent text and source link with the widget unavailable. Report untested states separately from confirmed failures.
 
 ## Canonical format
 
