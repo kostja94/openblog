@@ -2,6 +2,31 @@
 
 Categories, tags, authors, and RSS are **optional** — not every blog needs them. Control everything from the `features` block in `openblog.config.ts`. Routes, validation, SEO, and UI stay in sync when you toggle a feature off.
 
+## Article media handoff
+
+Choose the reader task and placement before preparing an asset. Check the installed edition and theme. Use the existing post and Markdown syntax. The table describes the default renderer, without adding required fields.
+
+| Task and placement | Existing representation | Verify or return to the author |
+| --- | --- | --- |
+| Identify an article in the header | Post cover | Check the selected layout, crop and social preview separately. |
+| Inspect a diagram in the body | Standalone image, optionally linked to the original | Supply meaningful alt text and an authored title for a visible caption. Keep complex groupings in accessible text. See [image behavior](#optional-components-componentsoptional). |
+| Show an image inside a sentence | Inline Markdown image | Keep the surrounding sentence intact. Do not depend on a separate figure caption. |
+| Compare values or provide a file | GFM table or a descriptive attachment link | Preserve headers, units and access to the source. Check local files and test remote destinations separately. |
+| Play an article-level video | Post video with title, source and captions, optionally a poster | Confirm caption language, playback and source access. This slot precedes the body. It cannot promise playback inside a requested paragraph. |
+| Show an X post in the body | Standalone status link with `components.optional.xEmbed` enabled | The default is off. Keep context in its own paragraphs. Test the source link without scripts and preserve subsequent headings and prose. Links within sentences stay inline. |
+| Cite another external post or include custom interaction | Context plus a source link, or a verified host extension | Use the link only if it preserves the task. Keep adjacent prose intact. A custom field slot does not establish arbitrary inline block support. |
+
+Check the source, parsed content and rendered edition separately. Compare the heading, body text and link after the media with the draft. Test the unavailable state as well as normal loading. If a fallback loses essential meaning, return the placement decision to the author before publication.
+
+### Media integration progress
+
+In the OpenBlog source repository, the [contract index](./component-model.md) describes implemented page and component contracts. Maintain the [manifest](https://github.com/kostja94/openblog/blob/main/integrations/agent-contracts.json) only for verified implementations. Regenerate the index with `npm run contracts:generate` after mapping changes and verify with `npm run contracts:check`. Neither an existing HTML element nor a catalog entry proves conformance.
+
+- First, verify standalone and inline figures, linked originals and preservation of adjacent content with external sources blocked.
+- Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.
+
+Keep each host's implementation gaps in its existing project record. These priorities do not enable new block types.
+
 ## Approved author and taxonomy contract
 
 Author identity records, ordered multi-author attribution, cards, profile pages, RSS/sitemap, and shared Schema are implemented. Categories support ordered multiple assignments and optional parent relationships; independent article types are implemented. Tag archives are removed. Biography assistance remains deferred. The sections below describe current runtime behavior.

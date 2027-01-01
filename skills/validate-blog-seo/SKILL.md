@@ -20,6 +20,8 @@ description: Blog module SEO validation only — frontmatter, canonical URLs, in
 - [ ] `npm run validate:posts` passes
 - [ ] `npm run build` succeeds
 
+- [ ] For articles with media, follow the [article media handoff](https://github.com/kostja94/openblog/blob/main/docs/features.md#article-media-handoff). Compare each requested placement and the following paragraph with the rendered edition. Treat remote availability, caption playback and blocked embeds as separate checks. Report any untested state.
+
 ## Canonical format
 
 Read `npm run --silent doctor` for the resolved site origin and article URLs. Check `siteHelpers.absoluteUrl(siteHelpers.postPath(slug))` for each edition, including custom paths and subdomains.

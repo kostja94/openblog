@@ -16,6 +16,23 @@ function render(content: string) {
 }
 
 describe("rich Markdown rendering", () => {
+  it("preserves the source, inline citation and following prose across the X embed option", () => {
+    const url = "https://x.com/openblog/status/1234567890";
+    const body = ["Release context.", url, "## Limitations", "First qualification.", "See [the source](" + url + ") for details."].join("\n\n");
+    const plain = render(body);
+    const enhanced = renderToStaticMarkup(createElement(OpenBlogProvider, {
+      config: { ...config, components: { optional: { xEmbed: true } } },
+      children: createElement(MarkdownContent, { content: body }),
+    }));
+    expect(plain).not.toContain("twitter-tweet");
+    expect(plain).toContain(url);
+    expect(enhanced.match(/twitter-tweet/g)).toHaveLength(1);
+    expect(enhanced).toContain("<noscript>");
+    expect(enhanced).toContain("View post on X");
+    for (const html of [plain, enhanced]) {
+      expect(html).toMatch(/Release context\.[\s\S]+status\/1234567890[\s\S]+<h2[^>]*>Limitations[\s\S]+First qualification\.[\s\S]+the source<\/a> for details\./);
+    }
+  });
   it("keeps authored prose, nested lists and heading levels rather than changing content form", () => {
     const html = render("A complete opening paragraph.\n\n#### Detail\n\n1. First step\n   - Nested evidence\n2. Second step\n\n> An authored quotation.\n\n---");
     expect(html).toContain("A complete opening paragraph.");
