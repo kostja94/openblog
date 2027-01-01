@@ -71,6 +71,28 @@ describe("rich Markdown rendering", () => {
     }
   });
 
+  it.each([false, true])("keeps a quoted source distinct from replies and a later update (X enabled: %s)", (enabled) => {
+    const citation = "https://x.com/team/status/101";
+    const body = [
+      "See [announcement](" + citation + ").",
+      "> Existing quotation.",
+      "[![Preview](/small.webp)](/original.png)",
+      "https://x.com/team/status/102?ref_src=embed",
+      "https://x.com/team/status/103",
+      "Review [the same source](" + citation + ").",
+      "Update follows.",
+      "https://x.com/team/status/104",
+    ].join("\n\n");
+    const html = render(body, enabled);
+    expect(html.split('href="' + citation + '"')).toHaveLength(3);
+    expect(html).toContain("Existing quotation.");
+    expect(html).toMatch(/href="\/original\.png"[\s\S]*?src="\/small\.webp"/);
+    expect(html.match(/data-x-state/g) ?? []).toHaveLength(enabled ? 3 : 0);
+    const order = [...html.matchAll(/href="https:\/\/(?:x|twitter)\.com\/team\/status\/(\d+)/g)];
+    expect(order.map((match) => match[1])).toEqual(["101", "102", "103", "101", "104"]);
+    expect(html).toMatch(/the same source<\/a>[\s\S]*Update follows\.[\s\S]*status\/104/);
+  });
+
   it("keeps code examples and unrelated hosts out of X embeds", () => {
     const html = render("`https://x.com/example/status/123`\n\nhttps://x.com.example.org/u/status/234\n\nAfter.", true);
     expect(html).not.toContain("data-x-state");

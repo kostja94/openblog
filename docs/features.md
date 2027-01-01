@@ -30,6 +30,8 @@ The image description identifies the content. The optional title supplies the vi
 
 A standalone unlinked image opens its source in a native dialog when available. Close or Escape returns focus to the image. Without scripting the link opens the source directly. Authored links, including links to X posts, keep their destination. Inline images stay in the sentence.
 
+When importing responsive images, inspect the selected preview as well as the default URL and the full-size destination. Markdown may lose the responsive candidates. Verify the chosen preview loads in the target edition and give a linked image a meaningful accessible name even when its pixels are unavailable.
+
 For a citation, link the source within a sentence. To request an embed, put the public status URL alone in a paragraph with blank lines on both sides. Keep the author, date, observation and limitations in separate prose. Use the actual post ID and verify quoted replies independently. Never paste a provider script into the article.
 
 With embedding disabled, expect an ordinary link. When enabled, “View post on X” stays outside the widget, including without JavaScript. Each post owns its own mount and timeout. A mounted frame does not establish that the post is readable. Verify the actual source and surrounding text in every language. Return unavailable evidence to the author.
@@ -38,11 +40,11 @@ With embedding disabled, expect an ordinary link. When enabled, “View post on 
 
 In the OpenBlog source repository, the [contract index](./component-model.md) describes implemented page and component contracts. Maintain the [manifest](https://github.com/kostja94/openblog/blob/main/integrations/agent-contracts.json) only for verified implementations. Regenerate the index with `npm run contracts:generate` after mapping changes and verify with `npm run contracts:check`. Neither an existing HTML element nor a catalog entry proves conformance.
 
-3A covers authoring and review guidance. 3D remains pending.
+3A covers authoring and review guidance. The article pilot used the vercel-geist preset in the Markdown renderer.
 
 - 3B covers linked figures, consecutive post identities, inline citations, code and surrounding text in the Markdown suite. Static output verifies fallback markup only.
 - 3C adds full-size viewing and a persistent source link with isolated widget recovery. Check installed versions before relying on either behavior.
-- 3D Pilot with authorized posts in the installed theme. Record edition, placement, observed output and any substitute. Return content issues to authors and reproducible rendering issues to maintainers.
+- 3D compared native Markdown and converted article passages at 390 and 1280 CSS pixels. Keep repeated citations, consecutive replies and later updates in order. Offline tests use original sample text and placeholder IDs. Check live availability separately.
 - Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.
 
 Keep each host's implementation gaps in its existing project record. These priorities do not enable new block types.
