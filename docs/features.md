@@ -45,7 +45,12 @@ In the OpenBlog source repository, the [contract index](./component-model.md) de
 - 3B covers linked figures, consecutive post identities, inline citations, code and surrounding text in the Markdown suite. Static output verifies fallback markup only.
 - 3C adds full-size viewing and a persistent source link with isolated widget recovery. Check installed versions before relying on either behavior.
 - 3D compared native Markdown and converted article passages at 390 and 1280 CSS pixels. Keep repeated citations, consecutive replies and later updates in order. Offline tests use original sample text and placeholder IDs. Check live availability separately.
-- Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.
+
+Pending follow-ups
+
+- P1 Images and X embeds. Compare mobile preview and original readability across themes. Check accessible names, focus return and continuity when adjacent posts load late or become unavailable.
+- P1 Video, audio and animated images. Check article-level and in-body placement, captions, transcripts, pause controls and blocked playback before extending the authoring format.
+- P2 Charts, interactive examples, attachments and spatial content. Verify portable text or table alternatives, keyboard use and downloadable files against real posts before adding fields.
 
 Keep each host's implementation gaps in its existing project record. These priorities do not enable new block types.
 
