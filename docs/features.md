@@ -28,18 +28,20 @@ For a dense image such as a market map, keep a searchable list of groups in the 
 
 The image description identifies the content. The optional title supplies the visible caption for a standalone figure. Keep any claim that depends on a particular detail in nearby prose. Check the original link and caption in the selected theme.
 
+A standalone unlinked image opens its source in a native dialog when available. Close or Escape returns focus to the image. Without scripting the link opens the source directly. Authored links, including links to X posts, keep their destination. Inline images stay in the sentence.
+
 For a citation, link the source within a sentence. To request an embed, put the public status URL alone in a paragraph with blank lines on both sides. Keep the author, date, observation and limitations in separate prose. Use the actual post ID and verify quoted replies independently. Never paste a provider script into the article.
 
-With embedding disabled, expect a link. When enabled, check the actual post after widgets.js runs. The initial link reads “Loading post from X…”. Script failure and the no-script fallback provide “View post on X”. A loaded script does not guarantee a visible post. If an essential observation would be lost, keep a descriptive inline source link in the surrounding prose and ask the author to reassess inaccessible evidence. Verify the next paragraph and heading in every language.
+With embedding disabled, expect an ordinary link. When enabled, “View post on X” stays outside the widget, including without JavaScript. Each post owns its own mount and timeout. A mounted frame does not establish that the post is readable. Verify the actual source and surrounding text in every language. Return unavailable evidence to the author.
 
 ### Media integration progress
 
 In the OpenBlog source repository, the [contract index](./component-model.md) describes implemented page and component contracts. Maintain the [manifest](https://github.com/kostja94/openblog/blob/main/integrations/agent-contracts.json) only for verified implementations. Regenerate the index with `npm run contracts:generate` after mapping changes and verify with `npm run contracts:check`. Neither an existing HTML element nor a catalog entry proves conformance.
 
-3A covers authoring and review guidance. 3C and 3D remain pending.
+3A covers authoring and review guidance. 3D remains pending.
 
 - 3B covers linked figures, consecutive post identities, inline citations, code and surrounding text in the Markdown suite. Static output verifies fallback markup only.
-- 3C Evaluate original-image navigation and recovery when the widget loads without displaying a post. Verify both disabled and blocked states before changing components.
+- 3C adds full-size viewing and a persistent source link with isolated widget recovery. Check installed versions before relying on either behavior.
 - 3D Pilot with authorized posts in the installed theme. Record edition, placement, observed output and any substitute. Return content issues to authors and reproducible rendering issues to maintainers.
 - Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.
 

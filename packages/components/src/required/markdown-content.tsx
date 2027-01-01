@@ -1,9 +1,9 @@
 "use client";
 
 import type { Element } from "hast";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { extractToc, remarkHeadingIds } from "@openblog/core";
 
@@ -38,6 +38,57 @@ function standaloneImage(node?: Element): Element | undefined {
     if (image?.type === "element" && image.tagName === "img") return image;
   }
   return undefined;
+}
+
+/** Preserve native navigation without JS and keep authored links out of the viewer. */
+function ImageViewer({ src, alt, children }: { src: string; alt: string; children: React.ReactNode }) {
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const label = alt || "Full-size image";
+
+  return (
+    <>
+      <a
+        ref={trigger}
+        href={src}
+        aria-label={`View full size: ${label}`}
+        aria-haspopup="dialog"
+        className="inline-block max-w-full cursor-zoom-in"
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const viewer = dialog.current;
+          if (!viewer?.showModal) return;
+          viewer.showModal();
+          event.preventDefault();
+          setOpen(true);
+        }}
+      >
+        {children}
+      </a>
+      <dialog
+        ref={dialog}
+        aria-label={label}
+        className="m-auto max-h-[95dvh] max-w-[95vw] overflow-auto overscroll-contain p-0 backdrop:bg-black/70"
+        onClose={() => {
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        <button
+          type="button"
+          className="sticky left-0 top-0 block bg-black px-4 py-2 text-white"
+          onClick={() => dialog.current?.close()}
+        >
+          Close
+        </button>
+        {open && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={alt} className="block h-auto max-w-none" />
+        )}
+      </dialog>
+    </>
+  );
 }
 
 export function MarkdownContent({ content, className, headingPrefix = "", headingLinks }: MarkdownContentProps) {
@@ -87,19 +138,23 @@ export function MarkdownContent({ content, className, headingPrefix = "", headin
         node,
         ...props
       }: React.ComponentPropsWithoutRef<"p"> & { node?: Element }) => {
-        if (xEmbedEnabled) {
+        const image = standaloneImage(node);
+        if (!image && xEmbedEnabled) {
           const statusUrl = getParagraphXStatusUrl(node);
           if (statusUrl) {
             return <XEmbed url={statusUrl} />;
           }
         }
 
-        const image = standaloneImage(node);
         if (image) {
           const caption = image.properties.title;
+          const src = node?.children.includes(image) && typeof image.properties.src === "string"
+            ? defaultUrlTransform(image.properties.src)
+            : "";
+          const alt = typeof image.properties.alt === "string" ? image.properties.alt : "";
           return (
             <figure className="my-8 min-w-0 text-center">
-              {children}
+              {src ? <ImageViewer key={src} src={src} alt={alt}>{children}</ImageViewer> : children}
               {typeof caption === "string" && caption.trim() ? (
                 <figcaption className={cn("mt-3 text-sm leading-6", obMuted)}>{caption}</figcaption>
               ) : null}

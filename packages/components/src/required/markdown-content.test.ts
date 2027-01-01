@@ -22,10 +22,10 @@ describe("rich Markdown rendering", () => {
     const body = ["Release context.", url, "## Limitations", "First qualification.", "See [the source](" + url + ") for details."].join("\n\n");
     const plain = render(body);
     const enhanced = render(body, true);
-    expect(plain).not.toContain("twitter-tweet");
+    expect(plain).not.toContain("data-x-state");
     expect(plain).toContain(url);
-    expect(enhanced.match(/twitter-tweet/g)).toHaveLength(1);
-    expect(enhanced).toContain("<noscript>");
+    expect(enhanced.match(/data-x-state/g)).toHaveLength(1);
+    expect(enhanced).toContain('data-x-state="loading"');
     expect(enhanced).toContain("View post on X");
     for (const html of [plain, enhanced]) {
       expect(html).toMatch(/Release context\.[\s\S]+status\/1234567890[\s\S]+<h2[^>]*>Limitations[\s\S]+First qualification\.[\s\S]+the source<\/a> for details\./);
@@ -43,14 +43,14 @@ describe("rich Markdown rendering", () => {
       "Read [details](/details) before applying.",
     ].join("\n\n");
     const html = render(body, enabled);
-    expect(html.match(/twitter-tweet/g) ?? []).toHaveLength(enabled ? 2 : 0);
+    expect(html.match(/data-x-state/g) ?? []).toHaveLength(enabled ? 2 : 0);
     expect(html.match(/<figure\b/g)).toHaveLength(1);
-    const blocks = html.match(/<blockquote\b[\s\S]*?<\/blockquote>/g) ?? [];
+    const blocks = html.match(/data-x-state="loading"[\s\S]*?<\/a>/g) ?? [];
     if (enabled) {
       expect(blocks).toHaveLength(2);
       expect(blocks[0]).toContain('href="https://twitter.com/first/status/111"');
       expect(blocks[1]).toContain('href="https://twitter.com/second/status/222"');
-      expect(html.match(/<noscript>/g)).toHaveLength(2);
+      expect(html.match(/View post on X/g)).toHaveLength(2);
     }
     const passage = html.replace(/<p\b[^>]*>/g, "<p>");
     const figure = passage.match(/<figure\b[\s\S]*?<\/figure>/)?.[0];
@@ -73,7 +73,7 @@ describe("rich Markdown rendering", () => {
 
   it("keeps code examples and unrelated hosts out of X embeds", () => {
     const html = render("`https://x.com/example/status/123`\n\nhttps://x.com.example.org/u/status/234\n\nAfter.", true);
-    expect(html).not.toContain("twitter-tweet");
+    expect(html).not.toContain("data-x-state");
     expect(html).toContain("<code");
     expect(html).toContain("x.com.example.org/u/status/234");
     expect(html).toContain(">After.</p>");
@@ -97,14 +97,35 @@ describe("rich Markdown rendering", () => {
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('decoding="async"');
     expect(html).toContain('href="/destination"');
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(1);
+    expect(html).toContain('href="/diagram.svg"');
+    expect(html).not.toContain('href="/small.png"');
+    expect(html).toContain('<dialog');
+    expect(html).toContain('aria-label="A useful diagram"');
     expect(html).not.toContain('<p><figure');
     expect(html).not.toContain('object-cover');
   });
+  it("keeps linked images navigable even when the destination is a status", () => {
+    const html = render('[![Demo](/screen.png "Before")](https://x.com/author/status/123)', true);
+    expect(html).toContain('href="https://x.com/author/status/123"');
+    expect(html).toContain('src="/screen.png"');
+    expect(html).toContain("Before</figcaption>");
+    expect(html).not.toContain("data-x-state");
+    expect(html).not.toContain("<dialog");
+  });
+
+  it("does not turn an unsafe image URL into a viewer destination", () => {
+    const html = render("![demo](javascript:alert)");
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("<dialog");
+  });
+
   it("keeps mixed inline image content in a paragraph and never invents captions from alt text", () => {
     const html = render('Before ![inline label](/small.png) after.');
     expect(html).toContain("Before ");
     expect(html).toContain(" after.");
     expect(html).not.toContain("<figure");
+    expect(html).not.toContain("<dialog");
     expect(html).not.toContain("<figcaption");
   });
   it("preserves fenced code language, indentation and escaping in a keyboard-scrollable block", () => {
