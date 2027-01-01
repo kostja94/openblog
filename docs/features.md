@@ -36,9 +36,9 @@ With embedding disabled, expect a link. When enabled, check the actual post afte
 
 In the OpenBlog source repository, the [contract index](./component-model.md) describes implemented page and component contracts. Maintain the [manifest](https://github.com/kostja94/openblog/blob/main/integrations/agent-contracts.json) only for verified implementations. Regenerate the index with `npm run contracts:generate` after mapping changes and verify with `npm run contracts:check`. Neither an existing HTML element nor a catalog entry proves conformance.
 
-3A covers authoring and review guidance. The following work remains pending.
+3A covers authoring and review guidance. 3C and 3D remain pending.
 
-- 3B Expand integrity checks for inline and linked images, consecutive posts, surrounding paragraphs and headings.
+- 3B covers linked figures, consecutive post identities, inline citations, code and surrounding text in the Markdown suite. Static output verifies fallback markup only.
 - 3C Evaluate original-image navigation and recovery when the widget loads without displaying a post. Verify both disabled and blocked states before changing components.
 - 3D Pilot with authorized posts in the installed theme. Record edition, placement, observed output and any substitute. Return content issues to authors and reproducible rendering issues to maintainers.
 - Next, evaluate in-body playback, audio, accessible comparisons and large-image viewing against actual editorial requirements. Retain attachment, data and interactive examples as prospective cases until verified.

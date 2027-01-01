@@ -9,8 +9,9 @@ const config: OpenBlogConfig = {
   site: { name: "Test", description: "Rendering tests", locale: "en-US" },
   theme: "minimal", content: { adapter: "local-md", options: { dir: "content/blog" } },
 };
-function render(content: string) {
-  return renderToStaticMarkup(createElement(OpenBlogProvider, { config,
+function render(content: string, xEmbed = false) {
+  return renderToStaticMarkup(createElement(OpenBlogProvider, {
+    config: { ...config, components: { optional: { xEmbed } } },
     children: createElement(MarkdownContent, { content }),
   }));
 }
@@ -20,10 +21,7 @@ describe("rich Markdown rendering", () => {
     const url = "https://x.com/openblog/status/1234567890";
     const body = ["Release context.", url, "## Limitations", "First qualification.", "See [the source](" + url + ") for details."].join("\n\n");
     const plain = render(body);
-    const enhanced = renderToStaticMarkup(createElement(OpenBlogProvider, {
-      config: { ...config, components: { optional: { xEmbed: true } } },
-      children: createElement(MarkdownContent, { content: body }),
-    }));
+    const enhanced = render(body, true);
     expect(plain).not.toContain("twitter-tweet");
     expect(plain).toContain(url);
     expect(enhanced.match(/twitter-tweet/g)).toHaveLength(1);
@@ -33,6 +31,54 @@ describe("rich Markdown rendering", () => {
       expect(html).toMatch(/Release context\.[\s\S]+status\/1234567890[\s\S]+<h2[^>]*>Limitations[\s\S]+First qualification\.[\s\S]+the source<\/a> for details\./);
     }
   });
+  it.each([false, true])("keeps linked figures, consecutive posts and the full passage in order (X enabled: %s)", (enabled) => {
+    const body = [
+      "分组依据。",
+      '[![Review groups](/small.png "By task")](/full.png)',
+      "https://x.com/first/status/111?ref=post",
+      "https://twitter.com/second/status/222",
+      "Only invited accounts.",
+      "Compare [the clarification](https://x.com/third/status/333) first.",
+      "## 限制",
+      "Read [details](/details) before applying.",
+    ].join("\n\n");
+    const html = render(body, enabled);
+    expect(html.match(/twitter-tweet/g) ?? []).toHaveLength(enabled ? 2 : 0);
+    expect(html.match(/<figure\b/g)).toHaveLength(1);
+    const blocks = html.match(/<blockquote\b[\s\S]*?<\/blockquote>/g) ?? [];
+    if (enabled) {
+      expect(blocks).toHaveLength(2);
+      expect(blocks[0]).toContain('href="https://twitter.com/first/status/111"');
+      expect(blocks[1]).toContain('href="https://twitter.com/second/status/222"');
+      expect(html.match(/<noscript>/g)).toHaveLength(2);
+    }
+    const passage = html.replace(/<p\b[^>]*>/g, "<p>");
+    const figure = passage.match(/<figure\b[\s\S]*?<\/figure>/)?.[0];
+    expect(figure).toContain('alt="Review groups"');
+    expect(figure).toMatch(/href="\/full.png"[\s\S]*src="\/small.png"[\s\S]*By task<\/figcaption>/);
+    for (const fragment of ["分组依据。", "Only invited accounts.", "the clarification</a>", "限制</h2>", "before applying."]) {
+      expect(passage.split(fragment)).toHaveLength(2);
+    }
+    let offset = 0;
+    for (const part of [
+      "分组依据。", "<figure", "</figure>", "first/status/111", "second/status/222",
+      "<p>Only invited accounts.</p>", "<p>Compare ", 'href="https://x.com/third/status/333"',
+      "the clarification</a> first.</p>", "<h2", "限制</h2>", 'href="/details"', "before applying.",
+    ]) {
+      const position = passage.indexOf(part, offset);
+      expect(position, part).toBeGreaterThanOrEqual(offset);
+      offset = position + part.length;
+    }
+  });
+
+  it("keeps code examples and unrelated hosts out of X embeds", () => {
+    const html = render("`https://x.com/example/status/123`\n\nhttps://x.com.example.org/u/status/234\n\nAfter.", true);
+    expect(html).not.toContain("twitter-tweet");
+    expect(html).toContain("<code");
+    expect(html).toContain("x.com.example.org/u/status/234");
+    expect(html).toContain(">After.</p>");
+  });
+
   it("keeps authored prose, nested lists and heading levels rather than changing content form", () => {
     const html = render("A complete opening paragraph.\n\n#### Detail\n\n1. First step\n   - Nested evidence\n2. Second step\n\n> An authored quotation.\n\n---");
     expect(html).toContain("A complete opening paragraph.");
